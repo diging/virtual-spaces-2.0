@@ -22,6 +22,7 @@ import edu.asu.diging.vspace.core.data.LocalizedTextRepository;
 import edu.asu.diging.vspace.core.exception.ExhibitionLanguageDeletionException;
 import edu.asu.diging.vspace.core.exception.LanguageListConfigurationNotFoundException;
 import edu.asu.diging.vspace.core.factory.impl.ExhibitionFactory;
+import edu.asu.diging.vspace.core.model.ExhibitionSpaceOrderMode;
 import edu.asu.diging.vspace.core.model.IExhibition;
 import edu.asu.diging.vspace.core.model.IExhibitionLanguage;
 import edu.asu.diging.vspace.core.model.ILocalizedText;
@@ -106,6 +107,7 @@ public class ExhibitionManager implements IExhibitionManager {
         }
         return exhibition;
     }
+    
 
     /**
      * Updates the Exhibition with given list of languages. It fetches the language from exhibitionLanguageConfig using code.
@@ -203,6 +205,13 @@ public class ExhibitionManager implements IExhibitionManager {
     @Override
     public IExhibitionLanguage getLanguageFromCode(IExhibition exhibition, String code) {
         return exhibitionLanguageRepository.findByExhibitionAndCode(exhibition, code);
+    }
+	
+    @Override
+    public IExhibition updateSpaceOrderMode(ExhibitionSpaceOrderMode mode) {
+        Exhibition exhibition = (Exhibition) getStartExhibition();
+        exhibition.setSpaceOrderMode(mode);
+        return exhibitRepo.save(exhibition);
     }
 
 }

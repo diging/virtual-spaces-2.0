@@ -54,6 +54,9 @@ public interface ISpaceManager {
     
     LocalizedText getLanguageLocalizedSpaceDescription(ISpace space, IExhibitionLanguage language);
     
+    List<ISpace> sortPublishedSpacesByGivenOrder(List<ISpace> publishedSpaces);
+    
+    void addSpaceToCustomOrders(ISpace space);
     List<ISpace> findByName(String name);
 
     List<ISpace> findByNamePaginated(String name, int page, int pageSize);

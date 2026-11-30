@@ -86,8 +86,10 @@ public class ExhibitionSpaceController {
         } else {
             spaceLinks = spaceLinkManager.getSpaceLinkForGivenOrNullSpaceStatus(id, SpaceStatus.PUBLISHED);
         }
+        // Links whose target space was deleted have no target and are not shown
         List<ISpaceLinkDisplay> filteredSpaceLinks = spaceLinks.stream().filter(
-                spaceLinkDisplayObj -> !spaceLinkDisplayObj.getLink().getTargetSpace().isHideIncomingLinks())
+                spaceLinkDisplayObj -> spaceLinkDisplayObj.getLink().getTargetSpace() != null
+                        && !spaceLinkDisplayObj.getLink().getTargetSpace().isHideIncomingLinks())
                 .collect(Collectors.toList());
         IExhibitionLanguage language = exhibitManager.getDefaultLanguage(exhibition);
         model.addAttribute("spaceLinks", filteredSpaceLinks);
