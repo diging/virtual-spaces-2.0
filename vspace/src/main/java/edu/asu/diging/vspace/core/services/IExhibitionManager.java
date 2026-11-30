@@ -2,8 +2,11 @@ package edu.asu.diging.vspace.core.services;
 
 import java.util.List;
 
+import edu.asu.diging.vspace.core.exception.ExhibitionLanguageDeletionException;
 import edu.asu.diging.vspace.core.model.ExhibitionSpaceOrderMode;
 import edu.asu.diging.vspace.core.model.IExhibition;
+import edu.asu.diging.vspace.core.model.IExhibitionLanguage;
+import edu.asu.diging.vspace.core.model.ILocalizedText;
 import edu.asu.diging.vspace.core.model.impl.Exhibition;
 
 /*
@@ -37,6 +40,14 @@ public interface IExhibitionManager {
     
     IExhibition updateSpaceOrderMode(ExhibitionSpaceOrderMode mode);
 
-    void updateExhibitionLanguages(IExhibition exhibition, List<String> languages, String defaultLanguage);
+    void updateExhibitionLanguages(IExhibition exhibition, List<String> languages, String defaultLanguage) throws ExhibitionLanguageDeletionException;
 
+    boolean checkIfLocalizedTextsExists(IExhibitionLanguage language);
+
+    void deleteLocalizedTexts(List<ILocalizedText> emptyLocalizedTexts);
+    
+    IExhibitionLanguage getDefaultLanguage(IExhibition exhibition);
+    
+    IExhibitionLanguage getLanguageFromCode(IExhibition exhibition, String code);
+    
 }
