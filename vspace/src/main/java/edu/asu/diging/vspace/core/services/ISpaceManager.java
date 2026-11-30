@@ -46,6 +46,9 @@ public interface ISpaceManager {
 
     void addSpaceDetails(ISpace space, LocalizedTextForm names, List<ILocalizedText> localizedTextList);
     
+    List<ISpace> sortPublishedSpacesByGivenOrder(List<ISpace> publishedSpaces);
+    
+    void addSpaceToCustomOrders(ISpace space);
     List<ISpace> findByName(String name);
 
     List<ISpace> findByNamePaginated(String name, int page, int pageSize);

@@ -11,6 +11,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 
@@ -21,6 +22,7 @@ import org.hibernate.annotations.Parameter;
 import org.springframework.data.jpa.repository.Query;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import edu.asu.diging.vspace.core.model.ExhibitionModes;
+import edu.asu.diging.vspace.core.model.ExhibitionSpaceOrderMode;
 import edu.asu.diging.vspace.core.model.IExhibition;
 import edu.asu.diging.vspace.core.model.IExhibitionLanguage;
 import edu.asu.diging.vspace.core.model.ISpace;
@@ -50,6 +52,13 @@ public class Exhibition extends VSpaceElement implements IExhibition {
     private ExhibitionModes mode;
 
     private String customMessage;
+    
+    @Enumerated(EnumType.STRING)
+    private ExhibitionSpaceOrderMode spaceOrderMode;
+    
+    @OneToOne(targetEntity = SpacesCustomOrder.class)
+    @JoinColumn(name = "Space_Custom_Order_Id", referencedColumnName = "id")
+    private SpacesCustomOrder spacesCustomOrder;
     
     @OneToOne(targetEntity = VSImage.class)
     @NotFound(action = NotFoundAction.IGNORE)
@@ -223,6 +232,26 @@ public class Exhibition extends VSpaceElement implements IExhibition {
     }
 
     @Override
+    public ExhibitionSpaceOrderMode getSpaceOrderMode() {
+        return spaceOrderMode;
+    }
+
+    @Override
+    public void setSpaceOrderMode(ExhibitionSpaceOrderMode spaceOrderMode) {
+        this.spaceOrderMode = spaceOrderMode;
+    }
+    
+    @Override
+    public SpacesCustomOrder getSpacesCustomOrder() {
+        return spacesCustomOrder;
+    }
+
+    @Override
+    public void setSpacesCustomOrder(SpacesCustomOrder spacesCustomOrder) {
+        this.spacesCustomOrder = spacesCustomOrder;
+    }
+        
+        
     public boolean isAboutPageConfigured() {
         return aboutPageConfigured;
     }

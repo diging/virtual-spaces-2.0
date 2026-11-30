@@ -31,6 +31,7 @@ import edu.asu.diging.vspace.core.model.IVSImage;
 import edu.asu.diging.vspace.core.model.impl.Exhibition;
 import edu.asu.diging.vspace.core.model.impl.SpaceStatus;
 import edu.asu.diging.vspace.core.services.IExhibitionManager;
+import edu.asu.diging.vspace.core.services.IExhibitionSpaceOrderUtility;
 import edu.asu.diging.vspace.core.services.IModuleManager;
 import edu.asu.diging.vspace.core.services.ISpaceManager;
 import edu.asu.diging.vspace.core.services.ILanguageService;
@@ -54,6 +55,11 @@ public class ExhibitionDataAspect {
     
     @Autowired
     private ILanguageService languageService;
+
+    
+    @Autowired
+    private IExhibitionSpaceOrderUtility exhibitionSpaceOrderUtility;
+
 
     @After("execution(public * edu.asu.diging.vspace.web..*Controller.*(..))")
     public void setExhibition(JoinPoint jp) {
@@ -99,6 +105,7 @@ public class ExhibitionDataAspect {
                             // If language localization fails, continue with original names
                         }
                         
+                        publishedSpaces = spaceManager.sortPublishedSpacesByGivenOrder(publishedSpaces);
                         ((Model) obj).addAttribute("publishedSpaces", publishedSpaces);
                     }
                     // Add default link image flags (true = show the default image)
