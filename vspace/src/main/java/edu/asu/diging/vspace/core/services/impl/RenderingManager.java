@@ -497,14 +497,14 @@ public class RenderingManager implements IRenderingManager {
             return null;
         }
         switch (kind) {
-        case LINK_KIND_SPACE:
-            return exhibition.isSpaceLinkDefaultImageDisabled() ? null : exhibition.getSpaceLinkDefaultImage();
-        case LINK_KIND_MODULE:
-            return exhibition.isModuleLinkDefaultImageDisabled() ? null : exhibition.getModuleLinkDefaultImage();
-        case LINK_KIND_EXTERNAL:
-            return exhibition.isExternalLinkDefaultImageDisabled() ? null : exhibition.getExternalLinkDefaultImage();
-        default:
-            return null;
+            case LINK_KIND_SPACE:
+                return exhibition.isSpaceLinkDefaultImageDisabled() ? null : exhibition.getSpaceLinkDefaultImage();
+            case LINK_KIND_MODULE:
+                return exhibition.isModuleLinkDefaultImageDisabled() ? null : exhibition.getModuleLinkDefaultImage();
+            case LINK_KIND_EXTERNAL:
+                return exhibition.isExternalLinkDefaultImageDisabled() ? null : exhibition.getExternalLinkDefaultImage();
+            default:
+                return null;
         }
     }
 
