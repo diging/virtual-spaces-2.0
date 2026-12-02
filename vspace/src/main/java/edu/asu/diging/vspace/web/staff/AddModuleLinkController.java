@@ -37,7 +37,9 @@ public class AddModuleLinkController {
     public ResponseEntity<String> createModuleLink(@PathVariable("id") String id, @RequestParam("x") String x,
             @RequestParam("y") String y, @RequestParam("rotation") String rotation,
             @RequestParam("moduleLinkLabel") String title, @RequestParam("linkedModule") String linkedModuleId,
-            @RequestParam("moduleLinkLabel") String moduleLinkLabel, @RequestParam("moduleType") String displayType,
+            @RequestParam("moduleLinkLabel") String moduleLinkLabel,
+            @RequestParam(value = "moduleLinkDesc", required = false) String moduleLinkDesc,
+            @RequestParam("moduleType") String displayType,
             @RequestParam(value = "moduleLinkImage", required = false) MultipartFile file,
             @RequestParam(value = "moduleLink-imageId", required = false) String existingImageId)
             throws NumberFormatException, SpaceDoesNotExistException, IOException, ImageCouldNotBeStoredException {
@@ -73,7 +75,7 @@ public class AddModuleLinkController {
         IModuleLinkDisplay display;
         try {
             display = moduleLinkManager.createLink(title, id, new Float(x), new Float(y), new Integer(rotation),
-                    linkedModuleId, moduleLinkLabel, type, linkImage, filename, existingImageId);
+                    linkedModuleId, moduleLinkLabel, moduleLinkDesc, type, linkImage, filename, existingImageId);
         } catch (SpaceDoesNotExistException e) {
             ObjectMapper mapper = new ObjectMapper();
             ObjectNode node = mapper.createObjectNode();
