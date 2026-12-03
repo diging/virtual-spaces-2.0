@@ -23,7 +23,7 @@ import edu.asu.diging.vspace.core.exception.ImageCouldNotBeStoredException;
 import edu.asu.diging.vspace.core.exception.ImageDoesNotExistException;
 import edu.asu.diging.vspace.core.model.IVSImage;
 import edu.asu.diging.vspace.core.model.IVSpaceElement;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IImageBlockManager;
 import edu.asu.diging.vspace.core.services.IImageService;
 import edu.asu.diging.vspace.core.services.impl.CreationReturnValue;
 
@@ -33,7 +33,7 @@ public class AddImageBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IImageBlockManager imageBlockManager;
 
     @Autowired
     private IImageService imageService;
@@ -45,8 +45,7 @@ public class AddImageBlockController {
             @RequestParam(value = "imageId", required = false) String imageId, RedirectAttributes attributes)
             throws IOException {
 
-        Integer contentOrder = contentBlockManager.findMaxContentOrder(slideId);
-        contentOrder = contentOrder == null ? 0 : contentOrder + 1;
+
         
         IVSpaceElement imageBlock;
         String imageBlockId = null;
@@ -58,8 +57,7 @@ public class AddImageBlockController {
                 logger.error("Image does not exist.", e);
                 return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
             }
-            CreationReturnValue imageBlockReturnValue = contentBlockManager.createImageBlock(slideId, image,
-                    contentOrder);
+            CreationReturnValue imageBlockReturnValue = imageBlockManager.createImageBlock(slideId, image);
             imageBlock = imageBlockReturnValue.getElement();
             imageBlockId = imageBlock.getId();
         } else {
@@ -67,8 +65,8 @@ public class AddImageBlockController {
                 byte[] image = file.getBytes();
                 String filename = file.getOriginalFilename();
                 try {
-                    CreationReturnValue imageBlockReturnValue = contentBlockManager.createImageBlock(slideId, image,
-                            filename, contentOrder);
+                    CreationReturnValue imageBlockReturnValue = imageBlockManager.createImageBlock(slideId, image,
+                            filename);
                     imageBlock = imageBlockReturnValue.getElement();
                 } catch (ImageCouldNotBeStoredException e) {
                     ObjectMapper mapper = new ObjectMapper();

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import edu.asu.diging.vspace.core.exception.BlockDoesNotExistException;
 import edu.asu.diging.vspace.core.model.impl.ContentBlock;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.ISlideManager;
 
 @Controller
 public class UpdateContentOrderController {
@@ -22,13 +22,13 @@ public class UpdateContentOrderController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private ISlideManager slideManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/blocks/order/update", method = RequestMethod.POST)
     public ResponseEntity<List<ContentBlock>> adjustContentOrder(@RequestBody List<ContentBlock> contentBlockList) {
 
         try {
-            contentBlockManager.updateContentOrder(contentBlockList);
+            slideManager.updateContentOrder(contentBlockList);
         } catch (BlockDoesNotExistException e) {
             logger.warn("Block Id does not exist, bad request.", e);
             return new ResponseEntity<List<ContentBlock>>(HttpStatus.BAD_REQUEST);
