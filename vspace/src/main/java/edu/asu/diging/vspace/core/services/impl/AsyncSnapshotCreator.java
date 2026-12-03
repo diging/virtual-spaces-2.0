@@ -2,10 +2,16 @@ package edu.asu.diging.vspace.core.services.impl;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Future;
 
 import org.slf4j.Logger;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -21,6 +27,7 @@ import edu.asu.diging.vspace.core.exception.FileStorageException;
 import edu.asu.diging.vspace.core.exception.ImageCouldNotBeStoredException;
 import edu.asu.diging.vspace.core.file.IStorageEngine;
 import edu.asu.diging.vspace.core.model.IExhibition;
+import edu.asu.diging.vspace.core.model.display.impl.SearchIndexEntry;
 import edu.asu.diging.vspace.core.model.impl.ExhibitionSnapshot;
 import edu.asu.diging.vspace.core.model.impl.SequenceHistory;
 import edu.asu.diging.vspace.core.model.impl.SnapshotTask;
@@ -38,6 +45,10 @@ public class AsyncSnapshotCreator implements IAsyncSnapshotCreator {
     private final String RESOURCES_FOLDER_NAME = "resources";
     
     private final String INDEX_DOWNLOAD_TEMPLATE = "exhibition/downloads/indexDownloadTemplate";
+
+    private final String SEARCH_DOWNLOAD_TEMPLATE = "exhibition/downloads/searchDownloadTemplate";
+
+    private final String SEARCH_INDEX_FILE_NAME = "search-index.js";
     
     @Autowired
     private SpaceRepository spaceRepository;
@@ -73,12 +84,15 @@ public class AsyncSnapshotCreator implements IAsyncSnapshotCreator {
         storageEngineDownloads.copyToFolder(exhibitionFolderName + File.separator + RESOURCES_FOLDER_NAME, resourcesPath);
         List<Space> spaces = spaceRepository.findAllBySpaceStatus(SpaceStatus.PUBLISHED);
 
+        Map<String, SearchIndexEntry> searchIndex = new LinkedHashMap<>();
         for (Space space : spaces) {
-            renderingManager.createSpaceSnapshot(space, exhibitionFolderName);                
+            renderingManager.createSpaceSnapshot(space, exhibitionFolderName, searchIndex);                
         }
         
         // Generate index.html as the entry point for the exhibition
         generateIndexHtml(exhibitionFolderName, spaces);
+
+        generateSearch(exhibitionFolderName, searchIndex);
         
         // The task is not saved here: it was created in the caller's transaction, which has not
         // committed yet, so this transaction cannot see it. The caller marks it complete.
@@ -111,5 +125,32 @@ public class AsyncSnapshotCreator implements IAsyncSnapshotCreator {
         
         // Store the index.html file
         storageEngineDownloads.storeFile(htmlContent.getBytes(), "index.html", exhibitionFolderName);
+    }
+
+    /**
+     * Generates search.html and the search index it reads, so the static exhibition
+     * can be searched in the browser without a server.
+     * The index is stored as a script rather than JSON, so it also loads when the
+     * exhibition is opened directly from disk.
+     * 
+     * @param exhibitionFolderName - the folder where the exhibition is stored
+     * @param searchIndex - the search entries of all exported pages, by type and id
+     * @throws FileStorageException - if an error occurs while storing the files
+     */
+    private void generateSearch(String exhibitionFolderName, Map<String, SearchIndexEntry> searchIndex) throws FileStorageException {
+        String indexJson;
+        try {
+            indexJson = new ObjectMapper().writeValueAsString(searchIndex.values());
+        } catch (JsonProcessingException e) {
+            throw new FileStorageException("Could not create search index.", e);
+        }
+        String indexScript = "window.SEARCH_INDEX = " + indexJson + ";";
+        storageEngineDownloads.storeFile(indexScript.getBytes(StandardCharsets.UTF_8), SEARCH_INDEX_FILE_NAME, exhibitionFolderName);
+
+        IExhibition exhibition = exhibitionManager.getStartExhibition();
+        Context context = new Context();
+        context.setVariable("exhibitionTitle", exhibition != null ? exhibition.getTitle() : null);
+        String htmlContent = springTemplateEngine.process(SEARCH_DOWNLOAD_TEMPLATE, context);
+        storageEngineDownloads.storeFile(htmlContent.getBytes(StandardCharsets.UTF_8), "search.html", exhibitionFolderName);
     }
 }
