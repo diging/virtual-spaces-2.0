@@ -18,7 +18,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import edu.asu.diging.vspace.core.model.IBiblioBlock;
 import edu.asu.diging.vspace.core.model.impl.BiblioBlock;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IBiblioBlockManager;
 
 @Controller
 public class EditBiblioBlockController {
@@ -26,7 +26,7 @@ public class EditBiblioBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IBiblioBlockManager biblioBlockManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/bibliography/edit", method = RequestMethod.POST)
     public ResponseEntity<String> editTextBlock(@PathVariable("id") String slideId,
@@ -45,7 +45,7 @@ public class EditBiblioBlockController {
         }
         String id = idNode.asText();
         
-        IBiblioBlock biblioBlock = contentBlockManager.getBiblioBlock(id);
+        IBiblioBlock biblioBlock = biblioBlockManager.getContentBlock(id);
         
         if (biblioBlock == null) {
             logger.warn("BiblioBlock with id {} not found.", id);
@@ -54,7 +54,7 @@ public class EditBiblioBlockController {
         
         biblioBlock.setBiblioTitle(biblioTitle);
         biblioBlock.setDescription(description);
-        contentBlockManager.updateBiblioBlock((BiblioBlock) biblioBlock);
+        biblioBlockManager.updateBiblioBlock((BiblioBlock) biblioBlock);
 
         return new ResponseEntity<String>(HttpStatus.OK);
     }

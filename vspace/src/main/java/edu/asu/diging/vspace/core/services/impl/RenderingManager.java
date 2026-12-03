@@ -43,9 +43,9 @@ import edu.asu.diging.vspace.core.model.impl.BranchingPoint;
 import edu.asu.diging.vspace.core.model.impl.SequenceHistory;
 import edu.asu.diging.vspace.core.model.impl.Space;
 import edu.asu.diging.vspace.core.model.impl.SpaceStatus;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
 import edu.asu.diging.vspace.core.services.IExhibitionManager;
 import edu.asu.diging.vspace.core.services.IExternalLinkManager;
+import edu.asu.diging.vspace.core.services.IImageBlockManager;
 import edu.asu.diging.vspace.core.services.IModuleLinkManager;
 import edu.asu.diging.vspace.core.services.IModuleManager;
 import edu.asu.diging.vspace.core.services.IRenderingManager;
@@ -55,6 +55,7 @@ import edu.asu.diging.vspace.core.services.ISpaceDisplayManager;
 import edu.asu.diging.vspace.core.services.ISpaceLinkManager;
 import edu.asu.diging.vspace.core.services.ISpaceManager;
 import edu.asu.diging.vspace.core.services.ISpaceTextBlockManager;
+import edu.asu.diging.vspace.core.services.IVideoBlockManager;
 
 @Service
 public class RenderingManager implements IRenderingManager {
@@ -99,7 +100,10 @@ public class RenderingManager implements IRenderingManager {
     private IStorageManager storageManager;
     
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IImageBlockManager imageBlockManager;
+
+    @Autowired
+    private IVideoBlockManager videoBlockManager;
 
     @Autowired
     private ISpaceTextBlockManager spaceTextBlockManager;
@@ -254,15 +258,15 @@ public class RenderingManager implements IRenderingManager {
         List<IContentBlock> contentBlocks = slide.getContents();
         contentBlocks.forEach(contentBlock -> {
             if(contentBlock!= null) {
-                if(contentBlockManager.getImageBlock(contentBlock.getId())!= null) {
-                    IVSImage image = contentBlockManager.getImageBlock(contentBlock.getId()).getImage();
+                if(imageBlockManager.getContentBlock(contentBlock.getId())!= null) {
+                    IVSImage image = imageBlockManager.getContentBlock(contentBlock.getId()).getImage();
                     try {
                         storageManager.copyImage(image, imagesFolderName);
                     } catch (FileStorageException e) {
                         logger.error("Failed to copy image to folder: " + imagesFolderName, e);
                     }
                 }
-                IVideoBlock videoBlock = contentBlockManager.getVideoBlock(contentBlock.getId());
+                IVideoBlock videoBlock = videoBlockManager.getContentBlock(contentBlock.getId());
                 if(videoBlock != null) {
                     String videosFolderName = spaceFolderName + File.separator + VIDEOS_FOLDER_NAME;
                     try {

@@ -20,7 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import edu.asu.diging.vspace.core.exception.VideoCouldNotBeStoredException;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IVideoBlockManager;
 import edu.asu.diging.vspace.core.services.impl.CreationReturnValue;
 
 @Controller
@@ -29,7 +29,7 @@ public class AddVideoBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IVideoBlockManager videoBlockManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/video", method = RequestMethod.POST)
     public ResponseEntity<String> addVideoBlock(@PathVariable("id") String slideId,
@@ -49,7 +49,7 @@ public class AddVideoBlockController {
                 video = videoFile.getBytes();
                 fileName = videoFile.getOriginalFilename();
             }
-            CreationReturnValue videoBlockValue = contentBlockManager.createVideoBlock(slideId, video,
+            CreationReturnValue videoBlockValue = videoBlockManager.createVideoBlock(slideId, video,
                     (videoFile != null) ? videoFile.getSize() : null, fileName, url, videoTitle);
             videoId = videoBlockValue.getElement().getId();
         } catch (VideoCouldNotBeStoredException e) {
