@@ -12,7 +12,9 @@ import static org.mockito.Mockito.when;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
 import org.junit.Before;
@@ -47,6 +49,7 @@ import edu.asu.diging.vspace.core.model.impl.Module;
 import edu.asu.diging.vspace.core.model.impl.ModuleLink;
 import edu.asu.diging.vspace.core.model.impl.Sequence;
 import edu.asu.diging.vspace.core.model.impl.Slide;
+import edu.asu.diging.vspace.core.model.display.impl.SearchIndexEntry;
 import edu.asu.diging.vspace.core.model.impl.Space;
 import edu.asu.diging.vspace.core.model.impl.SpaceLink;
 import edu.asu.diging.vspace.core.model.impl.SpaceStatus;
@@ -275,5 +278,65 @@ public class RenderingManagerTest {
         SpaceLinkDisplay display = new SpaceLinkDisplay();
         display.setLink(link);
         return display;
+    }
+
+    @Test
+    public void test_createSpaceSnapshot_moduleLinkedFromTwoSpacesIsIndexedOnce() throws FileStorageException {
+        space.setName("Space Pony");
+        module.setName("Real module");
+        slide1.setName("Verona");
+
+        Space otherSpace = new Space();
+        otherSpace.setId("SPA000000002");
+        otherSpace.setName("Other space");
+        IModuleLink otherLink = new ModuleLink();
+        otherLink.setId("MOL002");
+        otherLink.setSpace(otherSpace);
+        otherLink.setModule(module);
+        List<IModuleLink> otherLinks = new ArrayList<>();
+        otherLinks.add(otherLink);
+        otherSpace.setModuleLinks(otherLinks);
+        when(spaceManager.getSpace(spaceId)).thenReturn(space);
+        when(spaceManager.getSpace("SPA000000002")).thenReturn(otherSpace);
+        when(moduleManager.getModule(moduleId)).thenReturn(module);
+
+        Map<String, SearchIndexEntry> searchIndex = new LinkedHashMap<>();
+        serviceToTest.createSpaceSnapshot(space, exhibitionId, searchIndex);
+        serviceToTest.createSpaceSnapshot(otherSpace, exhibitionId, searchIndex);
+
+        // two spaces, one module, one slide
+        assertEquals(4, searchIndex.size());
+
+        SearchIndexEntry moduleEntry = searchIndex.get("Module:" + moduleId);
+        assertEquals("", moduleEntry.getContext());
+        assertEquals(2, moduleEntry.getLinks().size());
+        assertEquals("Space Pony", moduleEntry.getLinks().get(0).getLabel());
+        assertEquals("Other space", moduleEntry.getLinks().get(1).getLabel());
+
+        SearchIndexEntry slideEntry = searchIndex.get("Slide:" + slide1Id);
+        assertEquals("Real module", slideEntry.getContext());
+        assertEquals(2, slideEntry.getLinks().size());
+        assertEquals(spaceId + "/" + slide1Id + ".html", slideEntry.getLinks().get(0).getHref());
+        assertEquals("SPA000000002/" + slide1Id + ".html", slideEntry.getLinks().get(1).getHref());
+
+        assertEquals(1, searchIndex.get("Space:" + spaceId).getLinks().size());
+        assertEquals("", searchIndex.get("Space:" + spaceId).getLinks().get(0).getLabel());
+    }
+
+    @Test
+    public void test_createSpaceSnapshot_moduleLinkedTwiceFromSameSpaceHasOneLink() throws FileStorageException {
+        IModuleLink secondLink = new ModuleLink();
+        secondLink.setId("MOL002");
+        secondLink.setSpace(space);
+        secondLink.setModule(module);
+        moduleLinks.add(secondLink);
+        when(spaceManager.getSpace(spaceId)).thenReturn(space);
+        when(moduleManager.getModule(moduleId)).thenReturn(module);
+
+        Map<String, SearchIndexEntry> searchIndex = new LinkedHashMap<>();
+        serviceToTest.createSpaceSnapshot(space, exhibitionId, searchIndex);
+
+        assertEquals(1, searchIndex.get("Module:" + moduleId).getLinks().size());
+        assertEquals(1, searchIndex.get("Slide:" + slide1Id).getLinks().size());
     }
 }

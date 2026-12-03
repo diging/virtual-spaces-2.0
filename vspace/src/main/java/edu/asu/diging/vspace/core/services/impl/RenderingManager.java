@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,6 +39,7 @@ import edu.asu.diging.vspace.core.model.ITextBlock;
 import edu.asu.diging.vspace.core.model.IVSImage;
 import edu.asu.diging.vspace.core.model.IVideoBlock;
 import edu.asu.diging.vspace.core.model.display.DisplayType;
+import edu.asu.diging.vspace.core.model.display.impl.SearchIndexEntry;
 import edu.asu.diging.vspace.core.model.display.ExternalLinkDisplayMode;
 import edu.asu.diging.vspace.core.model.display.IExternalLinkDisplay;
 import edu.asu.diging.vspace.core.model.display.ILinkDisplay;
@@ -135,20 +137,22 @@ public class RenderingManager implements IRenderingManager {
      */
     @Override
     public void createSpaceSnapshot(Space space, String exhibitionFolderName) throws FileStorageException {
-        createSpaceSnapshot(space, exhibitionFolderName, new ArrayList<>());
+        createSpaceSnapshot(space, exhibitionFolderName, new LinkedHashMap<>());
     }
 
     /**
      * Creates a snapshot of the given space and related modules into exhibitionFolder
      * and adds an entry for the space and every exported module and slide to searchIndex.
+     * A module or slide that is already in searchIndex (because it is also linked from
+     * another space) gets a link to its page in this space instead of a second entry.
      * 
      * @param space                the space object 
      * @param exhibitionFolderName the folder name of the exhibition where space contents will be stored
-     * @param searchIndex          the list the search entries of the exported pages are added to
+     * @param searchIndex          the search entries of the exported pages, by type and id
      * @throws FileStorageException if an error occurs while storing files
      */
     @Override
-    public void createSpaceSnapshot(Space space, String exhibitionFolderName, List<Map<String, String>> searchIndex) throws FileStorageException {
+    public void createSpaceSnapshot(Space space, String exhibitionFolderName, Map<String, SearchIndexEntry> searchIndex) throws FileStorageException {
         
         String spaceId = space.getId();
         String spaceFolderName = exhibitionFolderName + File.separator + spaceId;
@@ -179,8 +183,8 @@ public class RenderingManager implements IRenderingManager {
         StringBuilder spaceText = new StringBuilder();
         spaceTextBlockManager.getSpaceTextBlockDisplays(spaceId).forEach(
                 textBlock -> spaceText.append(markdownToPlainText(textBlock.getSpaceTextBlock().getText())).append(" "));
-        addSearchEntry(searchIndex, SEARCH_TYPE_SPACE, space.getName(), null,
-                joinText(space.getDescription(), spaceText.toString()), spaceId + "/" + spaceId + PAGE_EXTENSION);
+        addSearchEntry(searchIndex, SEARCH_TYPE_SPACE, spaceId, space.getName(), null,
+                joinText(space.getDescription(), spaceText.toString()), spaceId + "/" + spaceId + PAGE_EXTENSION, null);
 
         moduleLinks.forEach(moduleLink -> {
             IModule module =   moduleLink.getModule();
@@ -230,12 +234,12 @@ public class RenderingManager implements IRenderingManager {
      * 
      */
     private void createModuleSnapshot(IModule module, ISpace space, String imagesFolder, String spaceFolderName,
-            List<Map<String, String>> searchIndex) {
+            Map<String, SearchIndexEntry> searchIndex) {
         ISequence startSequence = module.getStartSequence();
         String moduleStartPage = getModuleStartPage(module);
         if (moduleStartPage != null) {
-            addSearchEntry(searchIndex, SEARCH_TYPE_MODULE, module.getName(), space.getName(),
-                    module.getDescription(), space.getId() + "/" + moduleStartPage);
+            addSearchEntry(searchIndex, SEARCH_TYPE_MODULE, module.getId(), module.getName(), null,
+                    module.getDescription(), space.getId() + "/" + moduleStartPage, space.getName());
         }
         if (startSequence != null) {
             try {
@@ -267,7 +271,7 @@ public class RenderingManager implements IRenderingManager {
      *
      */
     private void createSequencesSnapshot(ISequence sequence, IModule module, ISpace space, String spaceFolderName,
-            String imagesFolderName, Set<String> visitedSequences, List<Map<String, String>> searchIndex) throws FileStorageException {
+            String imagesFolderName, Set<String> visitedSequences, Map<String, SearchIndexEntry> searchIndex) throws FileStorageException {
         List<ISlide> slides = sequence.getSlides();
         visitedSequences.add(sequence.getId());
         slides.forEach(slide -> {
@@ -288,7 +292,7 @@ public class RenderingManager implements IRenderingManager {
     }
     
     private void createSlideSnapshot(ISlide slide, ISequence sequence, IModule module, ISpace space, String spaceFolderName,
-            String imagesFolderName, List<Map<String, String>> searchIndex){
+            String imagesFolderName, Map<String, SearchIndexEntry> searchIndex){
         List<IContentBlock> contentBlocks = slide.getContents();
         StringBuilder slideText = new StringBuilder();
         contentBlocks.forEach(contentBlock -> {
@@ -324,8 +328,9 @@ public class RenderingManager implements IRenderingManager {
             String slideId = slide.getId();
             byte[] fileContent = renderSlide(slideId, space.getId(), module.getId(), sequence.getId());
             storageEngineDownloads.storeFile(fileContent, slideId + PAGE_EXTENSION,spaceFolderName );
-            addSearchEntry(searchIndex, SEARCH_TYPE_SLIDE, slide.getName(), module.getName(),
-                    joinText(slide.getDescription(), slideText.toString()), space.getId() + "/" + slideId + PAGE_EXTENSION);
+            addSearchEntry(searchIndex, SEARCH_TYPE_SLIDE, slideId, slide.getName(), module.getName(),
+                    joinText(slide.getDescription(), slideText.toString()), space.getId() + "/" + slideId + PAGE_EXTENSION,
+                    space.getName());
         } catch (FileStorageException e) {
             logger.error("Could not store template for the slide", e);
         }
@@ -519,24 +524,23 @@ public class RenderingManager implements IRenderingManager {
     }
 
     /**
-     * Adds an entry for an exported page to the search index of the snapshot.
+     * Adds an exported page to the search index of the snapshot. A module or slide
+     * is exported once for every space it is linked from, so if it is already in the
+     * index only the link to its page in this space is added.
      * 
-     * @param searchIndex the list of search entries
+     * @param searchIndex the search entries, by type and id
      * @param type        the kind of page
+     * @param id          the id of the space, module or slide
      * @param title       the title of the page
-     * @param context     what the page belongs to
+     * @param context     what the page belongs to; shown but not searched
      * @param text        the searchable text of the page
      * @param href        the path of the page relative to the exhibition folder
+     * @param linkedFrom  the name of the space the page is linked from, or null
      */
-    private void addSearchEntry(List<Map<String, String>> searchIndex, String type, String title, String context,
-            String text, String href) {
-        Map<String, String> entry = new HashMap<>();
-        entry.put("type", type);
-        entry.put("title", title != null ? title : "");
-        entry.put("context", context != null ? context : "");
-        entry.put("text", text != null ? text.replaceAll("\\s+", " ").trim() : "");
-        entry.put("href", href);
-        searchIndex.add(entry);
+    private void addSearchEntry(Map<String, SearchIndexEntry> searchIndex, String type, String id, String title,
+            String context, String text, String href, String linkedFrom) {
+        searchIndex.computeIfAbsent(type + ":" + id, key -> new SearchIndexEntry(id, type, title, context, text))
+                .addLink(href, linkedFrom);
     }
 
     /**

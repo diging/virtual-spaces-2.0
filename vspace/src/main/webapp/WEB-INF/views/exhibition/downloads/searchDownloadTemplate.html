@@ -40,6 +40,16 @@
     margin: 4px 0 0 0;
 }
 
+.search-result .search-linked-from {
+    font-size: 0.85em;
+    margin-top: 2px;
+}
+
+.search-result .search-linked-from a {
+    font-size: 1em;
+    font-weight: normal;
+}
+
 .search-result mark {
     padding: 0;
     background: #f9e79f;
@@ -53,7 +63,9 @@
         return query.toLowerCase().split(/\s+/).filter(function(term) { return term.length > 0; });
     }
 
-    // Every term has to appear in the page; matches in the title rank higher
+    // Every term has to appear in the page itself; matches in the title rank higher.
+    // The context (the module or space a page belongs to) is not searched, so a page
+    // is not found just because what it belongs to matches.
     function search(query) {
         var terms = getTerms(query);
         if (terms.length == 0) {
@@ -62,7 +74,7 @@
         var results = [];
         (window.SEARCH_INDEX || []).forEach(function(entry) {
             var title = entry.title.toLowerCase();
-            var all = (entry.title + " " + entry.context + " " + entry.text).toLowerCase();
+            var all = (entry.title + " " + entry.text).toLowerCase();
             var score = 0;
             for (var term of terms) {
                 if (!all.includes(term)) {
@@ -122,7 +134,7 @@
             item.className = "search-result";
 
             var link = document.createElement("a");
-            link.href = "./" + entry.href;
+            link.href = "./" + entry.links[0].href;
             appendHighlighted(link, entry.title || entry.type, terms);
             item.appendChild(link);
 
@@ -130,6 +142,24 @@
             context.className = "search-context";
             context.textContent = entry.type + (entry.context ? " · " + entry.context : "");
             item.appendChild(context);
+
+            // A module or slide can be linked from several spaces; link to it in each of them
+            var linkedFrom = entry.links.filter(function(entryLink) { return entryLink.label; });
+            if (linkedFrom.length > 0) {
+                var linkedFromElement = document.createElement("div");
+                linkedFromElement.className = "search-linked-from";
+                linkedFromElement.appendChild(document.createTextNode("Linked from: "));
+                linkedFrom.forEach(function(entryLink, index) {
+                    if (index > 0) {
+                        linkedFromElement.appendChild(document.createTextNode(" · "));
+                    }
+                    var spaceLink = document.createElement("a");
+                    spaceLink.href = "./" + entryLink.href;
+                    spaceLink.textContent = entryLink.label;
+                    linkedFromElement.appendChild(spaceLink);
+                });
+                item.appendChild(linkedFromElement);
+            }
 
             if (entry.text) {
                 var snippet = document.createElement("p");

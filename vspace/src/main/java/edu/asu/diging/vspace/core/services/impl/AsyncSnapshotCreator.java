@@ -3,7 +3,6 @@ package edu.asu.diging.vspace.core.services.impl;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +27,7 @@ import edu.asu.diging.vspace.core.exception.FileStorageException;
 import edu.asu.diging.vspace.core.exception.ImageCouldNotBeStoredException;
 import edu.asu.diging.vspace.core.file.IStorageEngine;
 import edu.asu.diging.vspace.core.model.IExhibition;
+import edu.asu.diging.vspace.core.model.display.impl.SearchIndexEntry;
 import edu.asu.diging.vspace.core.model.impl.ExhibitionSnapshot;
 import edu.asu.diging.vspace.core.model.impl.SequenceHistory;
 import edu.asu.diging.vspace.core.model.impl.SnapshotTask;
@@ -84,7 +84,7 @@ public class AsyncSnapshotCreator implements IAsyncSnapshotCreator {
         storageEngineDownloads.copyToFolder(exhibitionFolderName + File.separator + RESOURCES_FOLDER_NAME, resourcesPath);
         List<Space> spaces = spaceRepository.findAllBySpaceStatus(SpaceStatus.PUBLISHED);
 
-        List<Map<String, String>> searchIndex = new ArrayList<>();
+        Map<String, SearchIndexEntry> searchIndex = new LinkedHashMap<>();
         for (Space space : spaces) {
             renderingManager.createSpaceSnapshot(space, exhibitionFolderName, searchIndex);                
         }
@@ -134,18 +134,13 @@ public class AsyncSnapshotCreator implements IAsyncSnapshotCreator {
      * exhibition is opened directly from disk.
      * 
      * @param exhibitionFolderName - the folder where the exhibition is stored
-     * @param searchIndex - the search entries of all exported pages
+     * @param searchIndex - the search entries of all exported pages, by type and id
      * @throws FileStorageException - if an error occurs while storing the files
      */
-    private void generateSearch(String exhibitionFolderName, List<Map<String, String>> searchIndex) throws FileStorageException {
-        // A module linked more than once from a space would otherwise show up several times
-        Map<String, Map<String, String>> uniqueEntries = new LinkedHashMap<>();
-        for (Map<String, String> entry : searchIndex) {
-            uniqueEntries.putIfAbsent(entry.get("type") + entry.get("href"), entry);
-        }
+    private void generateSearch(String exhibitionFolderName, Map<String, SearchIndexEntry> searchIndex) throws FileStorageException {
         String indexJson;
         try {
-            indexJson = new ObjectMapper().writeValueAsString(uniqueEntries.values());
+            indexJson = new ObjectMapper().writeValueAsString(searchIndex.values());
         } catch (JsonProcessingException e) {
             throw new FileStorageException("Could not create search index.", e);
         }
