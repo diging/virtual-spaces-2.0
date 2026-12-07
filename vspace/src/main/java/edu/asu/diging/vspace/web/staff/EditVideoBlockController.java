@@ -21,7 +21,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import edu.asu.diging.vspace.core.exception.VideoCouldNotBeStoredException;
 import edu.asu.diging.vspace.core.model.IVideoBlock;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IVideoBlockManager;
 
 @Controller
 public class EditVideoBlockController {
@@ -29,7 +29,7 @@ public class EditVideoBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IVideoBlockManager videoBlockManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/video/{videoBlockId}", method = RequestMethod.POST)
     public ResponseEntity<String> editVideoBlock(@PathVariable("id") String slideId,
@@ -39,7 +39,7 @@ public class EditVideoBlockController {
             @RequestParam(value = "videoTitle", required = false) String videoTitle, Principal principal,
             RedirectAttributes attributes) throws IOException {
 
-        IVideoBlock videoBlock = contentBlockManager.getVideoBlock(blockId);
+        IVideoBlock videoBlock = videoBlockManager.getContentBlock(blockId);
         byte[] video = null;
         String filename = null;
         if (videoTitle != null && file != null) {
@@ -47,7 +47,7 @@ public class EditVideoBlockController {
             filename = file.getOriginalFilename();
         }
         try {
-            contentBlockManager.updateVideoBlock(videoBlock, video, (file != null) ? file.getSize() : null,
+            videoBlockManager.updateVideoBlock(videoBlock, video, (file != null) ? file.getSize() : null,
                     videoUrl, filename, videoTitle);
         } catch (VideoCouldNotBeStoredException e) {
             logger.error("Video block could not be stored, bad request.", e);
