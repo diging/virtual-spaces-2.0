@@ -678,11 +678,9 @@
 
 .link-modal {
 	display: none;
-	top: 2.5%;
-	right: 2.5%;
-	left: 2.5%;
-	bottom: 0;
-	z-index: 1050;
+	/* Links are absolutely positioned relative to this container (see staff space.html / slide.html),
+	   so it has to be the positioning context for them to appear where the user clicks. */
+	position: relative;
 	background: white;
 	padding: 25px;
 	border-radius: 10px;
