@@ -116,7 +116,8 @@ public class SpaceLinkManagerTest {
         Mockito.when(spaceLinkRepo.save((SpaceLink) spaceLink)).thenReturn((SpaceLink)spaceLink);
         Mockito.when(spaceLinkDisplayRepo.save((SpaceLinkDisplay)spaceDisplayLink)).thenReturn((SpaceLinkDisplay)spaceDisplayLink);
 
-        ISpaceLinkDisplay savedSpaceLinkDisplay = managerToTest.createLink("New Space Link", spaceId1, 10, 30, 40, spaceId2, "New Space Link", DisplayType.ARROW, null, null, null);
+        ISpaceLinkDisplay savedSpaceLinkDisplay = managerToTest.createLink("New Space Link", spaceId1, 10, 30, 40, spaceId2, "New Space Link", "New Space Link Description", DisplayType.ARROW, null, null, null);
+        Assert.assertEquals("New Space Link Description", spaceLink.getDescription());
         Assert.assertEquals(spaceDisplayLink.getId(), savedSpaceLinkDisplay.getId());
         Assert.assertEquals(spaceDisplayLink.getName(), savedSpaceLinkDisplay.getName());
         Assert.assertEquals(new Double(spaceDisplayLink.getPositionX()), new Double(savedSpaceLinkDisplay.getPositionX()));
@@ -152,7 +153,7 @@ public class SpaceLinkManagerTest {
         Mockito.when(imageService.getImageById(imageId)).thenReturn(existingImage);
 
         ISpaceLinkDisplay savedSpaceLinkDisplay = managerToTest.createLink("New Space Link", spaceId1, 10, 30, 40,
-                spaceId2, "New Space Link", DisplayType.IMAGE, null, null, imageId);
+                spaceId2, "New Space Link", null, DisplayType.IMAGE, null, null, imageId);
 
         Assert.assertEquals(DisplayType.IMAGE, savedSpaceLinkDisplay.getType());
         Assert.assertSame(existingImage, savedSpaceLinkDisplay.getImage());
@@ -174,7 +175,7 @@ public class SpaceLinkManagerTest {
         Mockito.when(imageService.getImageById("IMG999999999")).thenThrow(new ImageDoesNotExistException("not found"));
 
         try {
-            managerToTest.createLink("New Space Link", spaceId1, 10, 30, 40, spaceId2, "New Space Link",
+            managerToTest.createLink("New Space Link", spaceId1, 10, 30, 40, spaceId2, "New Space Link", null,
                     DisplayType.IMAGE, null, null, "IMG999999999");
             Assert.fail("ImageDoesNotExistException expected");
         } catch (ImageDoesNotExistException e) {
@@ -210,7 +211,7 @@ public class SpaceLinkManagerTest {
         Mockito.when(imageService.getImageById(imageId)).thenReturn(existingImage);
 
         ISpaceLinkDisplay updatedLink = managerToTest.updateLink("TestSpaceEdited", spaceId1, 100, 300, 180, spaceId2,
-                "TestSpaceEdited", "SPL002", "SPLD001", DisplayType.IMAGE, null, null, imageId);
+                "TestSpaceEdited", null, "SPL002", "SPLD001", DisplayType.IMAGE, null, null, imageId);
 
         Assert.assertEquals(DisplayType.IMAGE, updatedLink.getType());
         Assert.assertSame(existingImage, updatedLink.getImage());
@@ -318,7 +319,8 @@ public class SpaceLinkManagerTest {
         Mockito.when(spaceLinkRepo.save((SpaceLink) spaceLink)).thenReturn((SpaceLink)spaceLink);
         Mockito.when(spaceLinkDisplayRepo.save((SpaceLinkDisplay)spaceLinkDisplay)).thenReturn((SpaceLinkDisplay)spaceLinkDisplayUpdated);
 
-        ISpaceLinkDisplay actualUpdatedLink = managerToTest.updateLink("TestSpaceEdited", spaceId1, 100, 300, 180, spaceId3, "TestSpaceEdited", "SPL002", "SPLD001", DisplayType.ALERT, null, null, null);
+        ISpaceLinkDisplay actualUpdatedLink = managerToTest.updateLink("TestSpaceEdited", spaceId1, 100, 300, 180, spaceId3, "TestSpaceEdited", "Edited Description", "SPL002", "SPLD001", DisplayType.ALERT, null, null, null);
+        Assert.assertEquals("Edited Description", spaceLink.getDescription());
         Assert.assertEquals(spaceLinkDisplayUpdated.getId(), actualUpdatedLink.getId());
         Assert.assertEquals(spaceLinkDisplayUpdated.getName(), actualUpdatedLink.getName());
         Assert.assertEquals(new Double(spaceLinkDisplayUpdated.getPositionX()), new Double(actualUpdatedLink.getPositionX()));
