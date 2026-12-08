@@ -412,21 +412,20 @@
     padding-right: 8px;
 }
 
-/* Individual formatted reference from citation.js */
-.formatted-reference {
-    margin-bottom: 12px;
-    padding: 12px 16px;
-    background-color: white;
-    border-radius: 6px;
-    border-left: 4px solid var(--primary, #A55941);
-    font-size: 14px;
-    line-height: 1.7;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    transition: box-shadow 0.2s;
+/* Formatted references: a plain list with hanging indents (one entry per reference) */
+.formatted-reference-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
 }
 
-.formatted-reference:hover {
-    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+.formatted-reference {
+    margin: 0 0 10px 0;
+    padding-left: 2em;
+    text-indent: -2em;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: left;
 }
 
 .formatted-reference:last-child {
@@ -448,15 +447,20 @@
     text-decoration: underline;
 }
 
+/* The note sits under the citation, aligned with its wrapped lines */
 .formatted-reference .reference-note {
-    margin-top: 4px;
+    margin-top: 2px;
+    text-indent: 0;
     font-size: 13px;
     color: #666;
 }
 
-/* Citation.js generated CSL styles */
+/* Citation.js generated CSL markup: let the list item handle the layout */
+.formatted-reference .csl-bib-body,
 .formatted-reference .csl-entry {
     margin: 0;
+    padding: 0;
+    text-indent: inherit;
 }
 
 .formatted-reference .csl-left-margin {
