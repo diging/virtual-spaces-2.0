@@ -33,6 +33,16 @@
 		.spaceListItem:hover {
 			font-weight: bold;
 		}
+		.goBackLink {
+			display: inline-block;
+			margin-bottom: 15px;
+			color: inherit;
+		}
+		.goBackLink:hover {
+			font-weight: bold;
+			text-decoration: none;
+			color: inherit;
+		}
 	</style>
 	<script>
 		$(document).ready(function() {
@@ -44,6 +54,10 @@
 </head>
 	<body>
 	    <div class="main-content customOrderContainer" layout:fragment="content">
+	    	<a id="goBackToConfig" class="goBackLink" th:href="@{/staff/exhibit/config}">
+	    		<span class="icon-arrow-left" style="font-size: 28px; vertical-align: middle;"></span>
+	    		<span style="vertical-align: middle;">Back to Exhibition Configuration</span>
+	    	</a>
 	    	<a th:href="@{/staff/space/order/add}" method="GET" class="btn primary-btn btn-sm newOrder">+ New Order</a>
 	        <h2>Custom Orders for Spaces</h2>
 	        <div class="customOrderText">This virtual exhibition contains the following custom orders for spaces.</div>	        
@@ -67,6 +81,7 @@
 		               		<a th:href="@{'/staff/space/order/'+${order.id}}">
 		                   		<span class="icon-2x2-grid">&emsp;</span>
 		                   		<span class="spaceListItem">[[${order.customOrderName}]]</span>
+		                   		<span th:if="${currentSelectedCustomOrder != null and order.id == currentSelectedCustomOrder.id}" class="badge badge-success">In use</span>
 		               		</a>
 		            	</li>
 		            </ul>

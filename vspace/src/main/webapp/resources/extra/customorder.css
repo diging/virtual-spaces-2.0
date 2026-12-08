@@ -26,3 +26,19 @@
     cursor: pointer;
     font-weight: bold;
 }
+
+.unpublishedSpace {
+    border-style: dashed;
+    color: var(--dark-grey, #6c757d);
+}
+
+.unpublishedBadge {
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.unpublishedNote {
+    font-size: 0.875rem;
+    color: var(--dark-grey, #6c757d);
+    margin-bottom: 10px;
+}
