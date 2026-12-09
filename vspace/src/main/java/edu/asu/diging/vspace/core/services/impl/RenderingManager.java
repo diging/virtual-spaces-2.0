@@ -4,11 +4,15 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.commonmark.node.Node;
+import org.commonmark.parser.Parser;
+import org.commonmark.renderer.text.TextContentRenderer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,9 +35,11 @@ import edu.asu.diging.vspace.core.model.IModuleLink;
 import edu.asu.diging.vspace.core.model.ISequence;
 import edu.asu.diging.vspace.core.model.ISlide;
 import edu.asu.diging.vspace.core.model.ISpace;
+import edu.asu.diging.vspace.core.model.ITextBlock;
 import edu.asu.diging.vspace.core.model.IVSImage;
 import edu.asu.diging.vspace.core.model.IVideoBlock;
 import edu.asu.diging.vspace.core.model.display.DisplayType;
+import edu.asu.diging.vspace.core.model.display.impl.SearchIndexEntry;
 import edu.asu.diging.vspace.core.model.display.ExternalLinkDisplayMode;
 import edu.asu.diging.vspace.core.model.display.IExternalLinkDisplay;
 import edu.asu.diging.vspace.core.model.display.ILinkDisplay;
@@ -111,6 +117,12 @@ public class RenderingManager implements IRenderingManager {
     private final String IMAGES_FOLDER_NAME = "images";
 
     private final String VIDEOS_FOLDER_NAME = "videos";
+
+    private final String SEARCH_TYPE_SPACE = "Space";
+
+    private final String SEARCH_TYPE_MODULE = "Module";
+
+    private final String SEARCH_TYPE_SLIDE = "Slide";
        
     private final String SPACE_DOWNLOAD_TEMPLATE = "exhibition/downloads/spaceDownloadTemplate";
     
@@ -135,6 +147,22 @@ public class RenderingManager implements IRenderingManager {
      */
     @Override
     public void createSpaceSnapshot(Space space, String exhibitionFolderName) throws FileStorageException {
+        createSpaceSnapshot(space, exhibitionFolderName, new LinkedHashMap<>());
+    }
+
+    /**
+     * Creates a snapshot of the given space and related modules into exhibitionFolder
+     * and adds an entry for the space and every exported module and slide to searchIndex.
+     * A module or slide that is already in searchIndex (because it is also linked from
+     * another space) gets a link to its page in this space instead of a second entry.
+     * 
+     * @param space                the space object 
+     * @param exhibitionFolderName the folder name of the exhibition where space contents will be stored
+     * @param searchIndex          the search entries of the exported pages, by type and id
+     * @throws FileStorageException if an error occurs while storing files
+     */
+    @Override
+    public void createSpaceSnapshot(Space space, String exhibitionFolderName, Map<String, SearchIndexEntry> searchIndex) throws FileStorageException {
         
         String spaceId = space.getId();
         String spaceFolderName = exhibitionFolderName + File.separator + spaceId;
@@ -171,9 +199,15 @@ public class RenderingManager implements IRenderingManager {
 
         List<IModuleLink> moduleLinks = space.getModuleLinks();
 
+        StringBuilder spaceText = new StringBuilder();
+        spaceTextBlockManager.getSpaceTextBlockDisplays(spaceId).forEach(
+                textBlock -> spaceText.append(markdownToPlainText(textBlock.getSpaceTextBlock().getText())).append(" "));
+        addSearchEntry(searchIndex, SEARCH_TYPE_SPACE, spaceId, space.getName(), null,
+                joinText(space.getDescription(), spaceText.toString()), spaceId + "/" + spaceId + PAGE_EXTENSION, null);
+
         moduleLinks.forEach(moduleLink -> {
             IModule module =   moduleLink.getModule();
-            createModuleSnapshot(module, space,  imagesFolder, spaceFolderName);
+            createModuleSnapshot(module, space,  imagesFolder, spaceFolderName, searchIndex);
         });
     }
     
@@ -215,14 +249,21 @@ public class RenderingManager implements IRenderingManager {
      * @param space             the {@link ISpace} object 
      * @param imagesFolder      the folder where the module's images will be stored
      * @param spaceFolderName   the folder where the module's content will be stored
+     * @param searchIndex       the list the search entries of the exported pages are added to
      * 
      */
-    private void createModuleSnapshot(IModule module, ISpace space, String imagesFolder, String spaceFolderName) {
+    private void createModuleSnapshot(IModule module, ISpace space, String imagesFolder, String spaceFolderName,
+            Map<String, SearchIndexEntry> searchIndex) {
         ISequence startSequence = module.getStartSequence();
+        String moduleStartPage = getModuleStartPage(module);
+        if (moduleStartPage != null) {
+            addSearchEntry(searchIndex, SEARCH_TYPE_MODULE, module.getId(), module.getName(), null,
+                    module.getDescription(), space.getId() + "/" + moduleStartPage, space.getName());
+        }
         if (startSequence != null) {
             try {
                 Set<String> visitedSequences = new HashSet<String>();
-                createSequencesSnapshot(startSequence, module, space, spaceFolderName, imagesFolder, visitedSequences);
+                createSequencesSnapshot(startSequence, module, space, spaceFolderName, imagesFolder, visitedSequences, searchIndex);
             } catch (FileStorageException e) {
                 logger.error("Could not download Module: " + module.getId() + " in Space: " + space.getId(), e);
                 // Note: This error occurs during async snapshot generation. Users are notified
@@ -244,21 +285,22 @@ public class RenderingManager implements IRenderingManager {
      * @param spaceFolderName    the space folder name where space content will be stored
      * @param imagesFolderName   the images folder name where images will be stored
      * @param visitedSequences   set of already processed sequence IDs to prevent infinite recursion
+     * @param searchIndex        the list the search entries of the exported pages are added to
      * @throws FileStorageException if an error occurs while storing snapshot files
      *
      */
     private void createSequencesSnapshot(ISequence sequence, IModule module, ISpace space, String spaceFolderName,
-            String imagesFolderName, Set<String> visitedSequences) throws FileStorageException {
+            String imagesFolderName, Set<String> visitedSequences, Map<String, SearchIndexEntry> searchIndex) throws FileStorageException {
         List<ISlide> slides = sequence.getSlides();
         visitedSequences.add(sequence.getId());
         slides.forEach(slide -> {
-            createSlideSnapshot(slide, sequence, module, space, spaceFolderName, imagesFolderName);
+            createSlideSnapshot(slide, sequence, module, space, spaceFolderName, imagesFolderName, searchIndex);
             if(slide instanceof BranchingPoint) {              
                 ((BranchingPoint) slide).getChoices().forEach(choice -> {
                     //to prevent infinite loop because of branching to previous sequences 
                     if(!visitedSequences.contains(choice.getSequence().getId())) {
                         try {
-                            createSequencesSnapshot(choice.getSequence(), module, space, spaceFolderName, imagesFolderName, visitedSequences);
+                            createSequencesSnapshot(choice.getSequence(), module, space, spaceFolderName, imagesFolderName, visitedSequences, searchIndex);
                         } catch (FileStorageException e) {
                             logger.error("Could not download Sequence",e);
                         } 
@@ -269,10 +311,14 @@ public class RenderingManager implements IRenderingManager {
     }
     
     private void createSlideSnapshot(ISlide slide, ISequence sequence, IModule module, ISpace space, String spaceFolderName,
-            String imagesFolderName){
+            String imagesFolderName, Map<String, SearchIndexEntry> searchIndex){
         List<IContentBlock> contentBlocks = slide.getContents();
+        StringBuilder slideText = new StringBuilder();
         contentBlocks.forEach(contentBlock -> {
             if(contentBlock!= null) {
+                if(contentBlock instanceof ITextBlock) {
+                    slideText.append(markdownToPlainText(((ITextBlock) contentBlock).getText())).append(" ");
+                }
                 if(imageBlockManager.getContentBlock(contentBlock.getId())!= null) {
                     IVSImage image = imageBlockManager.getContentBlock(contentBlock.getId()).getImage();
                     try {
@@ -283,6 +329,9 @@ public class RenderingManager implements IRenderingManager {
                 }
                 IVideoBlock videoBlock = videoBlockManager.getContentBlock(contentBlock.getId());
                 if(videoBlock != null) {
+                    if(videoBlock.getVideo() != null && videoBlock.getVideo().getTitle() != null) {
+                        slideText.append(videoBlock.getVideo().getTitle()).append(" ");
+                    }
                     String videosFolderName = spaceFolderName + File.separator + VIDEOS_FOLDER_NAME;
                     try {
                         storageEngineDownloads.createFolder(videosFolderName);
@@ -298,6 +347,9 @@ public class RenderingManager implements IRenderingManager {
             String slideId = slide.getId();
             byte[] fileContent = renderSlide(slideId, space.getId(), module.getId(), sequence.getId());
             storageEngineDownloads.storeFile(fileContent, slideId + PAGE_EXTENSION,spaceFolderName );
+            addSearchEntry(searchIndex, SEARCH_TYPE_SLIDE, slideId, slide.getName(), module.getName(),
+                    joinText(slide.getDescription(), slideText.toString()), space.getId() + "/" + slideId + PAGE_EXTENSION,
+                    space.getName());
         } catch (FileStorageException e) {
             logger.error("Could not store template for the slide", e);
         }
@@ -527,5 +579,46 @@ public class RenderingManager implements IRenderingManager {
             return null;
         }
         return slides.get(0).getId() + PAGE_EXTENSION;
+    }
+
+    /**
+     * Adds an exported page to the search index of the snapshot. A module or slide
+     * is exported once for every space it is linked from, so if it is already in the
+     * index only the link to its page in this space is added.
+     * 
+     * @param searchIndex the search entries, by type and id
+     * @param type        the kind of page
+     * @param id          the id of the space, module or slide
+     * @param title       the title of the page
+     * @param context     what the page belongs to; shown but not searched
+     * @param text        the searchable text of the page
+     * @param href        the path of the page relative to the exhibition folder
+     * @param linkedFrom  the name of the space the page is linked from, or null
+     */
+    private void addSearchEntry(Map<String, SearchIndexEntry> searchIndex, String type, String id, String title,
+            String context, String text, String href, String linkedFrom) {
+        searchIndex.computeIfAbsent(type + ":" + id, key -> new SearchIndexEntry(id, type, title, context, text))
+                .addLink(href, linkedFrom);
+    }
+
+    /**
+     * Converts markdown to plain text, so markup does not show up in search results.
+     * 
+     * @param markdown the markdown text
+     * @return the plain text
+     */
+    private String markdownToPlainText(String markdown) {
+        if (markdown == null) {
+            return "";
+        }
+        Node document = Parser.builder().build().parse(markdown);
+        // HTML written into the markdown is kept as text by the renderer, so its tags are removed here
+        return TextContentRenderer.builder().build().render(document)
+                .replaceAll("(?is)<(script|style)[^>]*>.*?</\\1>", " ")
+                .replaceAll("<[^>]*>", " ");
+    }
+
+    private String joinText(String first, String second) {
+        return (first != null ? first : "") + " " + (second != null ? second : "");
     }
 }
