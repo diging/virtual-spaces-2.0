@@ -33,6 +33,7 @@ public class EditExternalLinkController extends EditSpaceLinksController {
     @RequestMapping(value = "/staff/space/link/external/{id}", method = RequestMethod.POST)
     public ResponseEntity<String> createExternalLink(@PathVariable("id") String id, @RequestParam("x") String x,
             @RequestParam("y") String y, @RequestParam("externalLinkLabel") String title,
+            @RequestParam(value = "externalLinkDesc", required = false) String externalLinkDesc,
             @RequestParam("url") String externalLink,
             @RequestParam("externalLinkIdValueEdit") String externalLinkIdValueEdit,
             @RequestParam("externalLinkDisplayId") String externalLinkDisplayId,
@@ -57,8 +58,8 @@ public class EditExternalLinkController extends EditSpaceLinksController {
         IExternalLinkDisplay display;
         try {
             display = (IExternalLinkDisplay) externalLinkManager.updateLink(title, id, new Float(x), new Float(y), 0,
-                    externalLink, title, externalLinkIdValueEdit, externalLinkDisplayId, type, linkImage, filename,
-                    externalLinkOpenMode, existingImageId);
+                    externalLink, title, externalLinkDesc, externalLinkIdValueEdit, externalLinkDisplayId, type,
+                    linkImage, filename, externalLinkOpenMode, existingImageId);
         } catch (ImageDoesNotExistException e) {
             return imageNotFound();
         }

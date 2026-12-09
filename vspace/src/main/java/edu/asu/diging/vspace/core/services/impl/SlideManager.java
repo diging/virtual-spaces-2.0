@@ -18,11 +18,13 @@ import org.springframework.stereotype.Service;
 
 import edu.asu.diging.vspace.core.data.BranchingPointRepository;
 import edu.asu.diging.vspace.core.data.ChoiceRepository;
+import edu.asu.diging.vspace.core.data.ContentBlockRepository;
 import edu.asu.diging.vspace.core.data.SequenceRepository;
 import edu.asu.diging.vspace.core.data.SlideRepository;
 import edu.asu.diging.vspace.core.factory.ILocalizedTextFactory;
 import edu.asu.diging.vspace.core.factory.impl.ChoiceFactory;
 import edu.asu.diging.vspace.core.factory.impl.SlideFactory;
+import edu.asu.diging.vspace.core.exception.BlockDoesNotExistException;
 import edu.asu.diging.vspace.core.model.IBranchingPoint;
 import edu.asu.diging.vspace.core.model.IChoice;
 import edu.asu.diging.vspace.core.model.IExhibitionLanguage;
@@ -32,6 +34,7 @@ import edu.asu.diging.vspace.core.model.ISlide;
 import edu.asu.diging.vspace.core.model.ISpace;
 import edu.asu.diging.vspace.core.model.display.SlideType;
 import edu.asu.diging.vspace.core.model.impl.BranchingPoint;
+import edu.asu.diging.vspace.core.model.impl.ContentBlock;
 import edu.asu.diging.vspace.core.model.impl.Choice;
 
 import edu.asu.diging.vspace.core.model.impl.ExhibitionLanguage;
@@ -76,6 +79,9 @@ public class SlideManager implements ISlideManager {
        
     @Autowired
     private ILocalizedTextFactory localizedTextFactory;
+
+    @Autowired
+    private ContentBlockRepository contentBlockRepository;
 
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
@@ -234,5 +240,24 @@ public class SlideManager implements ISlideManager {
     @Override
     public LocalizedText getLanguageLocalizedSlideDescription(ISlide slide, IExhibitionLanguage language) {
         return slideRepo.findDescriptionsBySlideAndExhibitionLanguage((Slide) slide, (ExhibitionLanguage) language);
+    }
+
+    @Override
+    @Transactional(rollbackOn = BlockDoesNotExistException.class)
+    public void updateContentOrder(List<ContentBlock> contentBlockList) throws BlockDoesNotExistException {
+        if (contentBlockList == null) {
+            return;
+        }
+        List<ContentBlock> contentBlocks = new ArrayList<>();
+        for (ContentBlock eachBlock : contentBlockList) {
+            Optional<ContentBlock> contentBlock = contentBlockRepository.findById(eachBlock.getId());
+            if (!contentBlock.isPresent()) {
+                throw new BlockDoesNotExistException("Block Id not present");
+            }
+            ContentBlock contentBlockObj = contentBlock.get();
+            contentBlockObj.setContentOrder(eachBlock.getContentOrder());
+            contentBlocks.add(contentBlockObj);
+        }
+        contentBlockRepository.saveAll(contentBlocks);
     }
 }

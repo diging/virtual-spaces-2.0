@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import edu.asu.diging.vspace.core.exception.BlockDoesNotExistException;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IImageBlockManager;
 
 @Controller
 public class DeleteImageBlockController {
@@ -21,13 +21,13 @@ public class DeleteImageBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IImageBlockManager imageBlockManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/image/{blockId}", method = RequestMethod.DELETE)
     public ResponseEntity<String> deleteImageBlock(@PathVariable("id") String slideId,@PathVariable("blockId") String blockId) throws IOException {
 
         try {
-            contentBlockManager.deleteImageBlockById(blockId,slideId);
+            imageBlockManager.deleteContentBlock(blockId,slideId);
         } catch (BlockDoesNotExistException e) {
             logger.warn("Image Id does not exist, bad request.", e);
             return new ResponseEntity<String>(HttpStatus.BAD_REQUEST);

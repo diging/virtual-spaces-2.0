@@ -14,7 +14,7 @@ import edu.asu.diging.vspace.core.model.IBiblioBlock;
 import edu.asu.diging.vspace.core.model.IReference;
 import edu.asu.diging.vspace.core.model.impl.BiblioBlock;
 import edu.asu.diging.vspace.core.model.impl.Reference;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IBiblioBlockManager;
 import edu.asu.diging.vspace.core.services.IReferenceManager;
 
 @Service
@@ -26,7 +26,7 @@ public class ReferenceManager implements IReferenceManager {
     private ReferenceRepository referenceRepo;
     
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IBiblioBlockManager biblioBlockManager;
 
     @Override
     public IReference createReference(String biblioId, String title, String author,String year,String journal, String url, String volume,String issue, String pages,String editor, String type, String note) {
@@ -42,7 +42,7 @@ public class ReferenceManager implements IReferenceManager {
         reference.setEditors(editor);
         reference.setType(type);
         reference.setNote(note);
-        BiblioBlock biblio = contentBlockManager.getBiblioBlock(biblioId);
+        BiblioBlock biblio = (BiblioBlock) biblioBlockManager.getContentBlock(biblioId);
         reference.getBiblios().add(biblio);
         return referenceRepo.save((Reference) reference);
     }

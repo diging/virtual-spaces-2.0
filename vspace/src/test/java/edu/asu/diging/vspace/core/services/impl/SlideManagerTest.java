@@ -17,8 +17,10 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import edu.asu.diging.vspace.core.data.ExhibitionLanguageRepository;
 import edu.asu.diging.vspace.core.data.LocalizedTextRepository;
+import edu.asu.diging.vspace.core.data.ContentBlockRepository;
 import edu.asu.diging.vspace.core.data.SequenceRepository;
 import edu.asu.diging.vspace.core.data.SlideRepository;
+import edu.asu.diging.vspace.core.exception.BlockDoesNotExistException;
 import edu.asu.diging.vspace.core.exception.SlideDoesNotExistException;
 import edu.asu.diging.vspace.core.factory.impl.SlideFactory;
 import edu.asu.diging.vspace.core.model.IExhibition;
@@ -27,6 +29,7 @@ import edu.asu.diging.vspace.core.model.ISlide;
 import edu.asu.diging.vspace.core.model.display.SlideType;
 import edu.asu.diging.vspace.core.model.impl.Exhibition;
 import edu.asu.diging.vspace.core.model.impl.LocalizedText;
+import edu.asu.diging.vspace.core.model.impl.ContentBlock;
 import edu.asu.diging.vspace.core.model.impl.Sequence;
 import edu.asu.diging.vspace.core.model.impl.Slide;
 import edu.asu.diging.vspace.core.services.IModuleManager;
@@ -34,6 +37,9 @@ import edu.asu.diging.vspace.web.staff.forms.LocalizedTextForm;
 import edu.asu.diging.vspace.web.staff.forms.SlideForm;
 
 public class SlideManagerTest {
+
+    @Mock
+    private ContentBlockRepository contentBlockRepository;
 
     @Mock
     private SequenceRepository sequenceRepo;
@@ -259,4 +265,38 @@ public class SlideManagerTest {
         assertEquals(locText1.getText(), null);
     } 
     
+
+    @Test
+    public void test_updateContentOrder_success() throws BlockDoesNotExistException {
+        ContentBlock stored1 = contentBlock("CON000000001", 0);
+        ContentBlock stored2 = contentBlock("CON000000002", 1);
+        Mockito.when(contentBlockRepository.findById("CON000000001")).thenReturn(Optional.of(stored1));
+        Mockito.when(contentBlockRepository.findById("CON000000002")).thenReturn(Optional.of(stored2));
+
+        List<ContentBlock> newOrder = List.of(contentBlock("CON000000001", 1), contentBlock("CON000000002", 0));
+        slideManagerToTest.updateContentOrder(newOrder);
+
+        Assert.assertEquals(Integer.valueOf(1), stored1.getContentOrder());
+        Assert.assertEquals(Integer.valueOf(0), stored2.getContentOrder());
+        Mockito.verify(contentBlockRepository).saveAll(List.of(stored1, stored2));
+    }
+
+    @Test(expected = BlockDoesNotExistException.class)
+    public void test_updateContentOrder_forNonExistentId() throws BlockDoesNotExistException {
+        Mockito.when(contentBlockRepository.findById("notARealId")).thenReturn(Optional.empty());
+        slideManagerToTest.updateContentOrder(List.of(contentBlock("notARealId", 1)));
+    }
+
+    @Test
+    public void test_updateContentOrder_nullListDoesNothing() throws BlockDoesNotExistException {
+        slideManagerToTest.updateContentOrder(null);
+        Mockito.verify(contentBlockRepository, Mockito.never()).saveAll(Mockito.any());
+    }
+
+    private ContentBlock contentBlock(String id, int order) {
+        ContentBlock block = new ContentBlock();
+        block.setId(id);
+        block.setContentOrder(order);
+        return block;
+    }
 }

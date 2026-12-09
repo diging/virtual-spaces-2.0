@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import edu.asu.diging.vspace.core.exception.BlockDoesNotExistException;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.ISpaceBlockManager;
 
 @Controller
 public class DeleteSpaceBlockController {
@@ -21,12 +21,12 @@ public class DeleteSpaceBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private ISpaceBlockManager spaceBlockManager;
     
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/space/{blockId}", method = RequestMethod.DELETE)
     public ResponseEntity<String> deleteSpaceBlock(@PathVariable("id") String slideId,@PathVariable("blockId") String blockId) throws IOException {
         try {
-            contentBlockManager.deleteSpaceBlockById(blockId,slideId);
+            spaceBlockManager.deleteContentBlock(blockId,slideId);
 
         } catch (BlockDoesNotExistException e) {
             logger.warn("Block Id does not exist, bad request.", e);

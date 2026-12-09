@@ -38,7 +38,9 @@ public class AddSpaceLinkController {
     public ResponseEntity<String> createSpaceLink(@PathVariable("id") String id, @RequestParam("x") String x,
             @RequestParam("y") String y, @RequestParam("rotation") String rotation,
             @RequestParam("spaceLinkLabel") String title, @RequestParam("linkedSpace") String linkedSpaceId,
-            @RequestParam("spaceLinkLabel") String spaceLinkLabel, @RequestParam("type") String displayType,
+            @RequestParam("spaceLinkLabel") String spaceLinkLabel,
+            @RequestParam(value = "spaceLinkDesc", required = false) String spaceLinkDesc,
+            @RequestParam("type") String displayType,
             @RequestParam(value = "spaceLinkImage", required = false) MultipartFile file,
             @RequestParam(value = "spaceLink-imageId", required = false) String existingImageId)
             throws NumberFormatException, SpaceDoesNotExistException, IOException {
@@ -74,7 +76,7 @@ public class AddSpaceLinkController {
         ISpaceLinkDisplay display;
         try {
             display = spaceLinkManager.createLink(title, id, new Float(x), new Float(y), new Integer(rotation),
-                    linkedSpaceId, spaceLinkLabel, type, linkImage, filename, existingImageId);
+                    linkedSpaceId, spaceLinkLabel, spaceLinkDesc, type, linkImage, filename, existingImageId);
         } catch (ImageCouldNotBeStoredException e) {
             ObjectMapper mapper = new ObjectMapper();
             ObjectNode node = mapper.createObjectNode();
