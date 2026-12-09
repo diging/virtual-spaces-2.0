@@ -446,7 +446,9 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    if (spaceLink["type"] == "ALERT") {
 	        link = $('<div id="link" class="alert alert-primary alertLink spaceLink-"' + spaceLink["id"] + '" role="alert" data-link-id="' + spaceLink["id"] + '"><p>'+spaceLink["spaceLinkLabel"]+'</p></div>');
 	    } else if(spaceLink["type"] == "IMAGE" && linkIcon) {
-	        link = $('<div id="link" class="spaceLink-' + spaceLink["id"] + '" data-link-id="' + spaceLink["id"] + '"><img src="' + linkIcon + '"></div>');
+	        link = $('<div id="link" class="spaceLink-' + spaceLink["id"] + ' imageLink" data-link-id="' + spaceLink["id"] + '"><img src="' + linkIcon + '" style="height: 100%;"></div>');
+	        // same height as the saved link
+	        link.css('height', "10%");
 	    } else {
 	        $(space_label).css({
 	            'font-size': "12px",
@@ -469,7 +471,8 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	        } 
 	        link.css('top', spaceLink["y"] + posY);
 	    } else {
-	    	link.css('top', spaceLink["y"]);
+	    	// not saved yet: y is the click position plus the 25px that is subtracted when the link is saved
+	    	link.css('top', spaceLink["y"] - 25 + posY);
 	    }
 	
 	    link.css('position', 'absolute');
@@ -511,7 +514,9 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    if (moduleLink["type"] == "ALERT") {
 	        link = $('<div id="link" class="alert alert-primary alertLink moduleLink-"' + moduleLink["id"] + '" role="alert" data-link-id="' + moduleLink["id"] + '"><p>'+moduleLink["moduleLinkLabel"]+'</p></div>');
 	    } else if(moduleLink["type"] == "IMAGE" && moduleLinkIcon) {
-	        link = $('<div id="link" class="spaceLink-' + moduleLink["id"] + '" data-link-id="' + moduleLink["id"] + '"><img src="' + moduleLinkIcon + '"></div>');
+	        link = $('<div id="link" class="spaceLink-' + moduleLink["id"] + ' imageLink" data-link-id="' + moduleLink["id"] + '"><img src="' + moduleLinkIcon + '" style="height: 100%;"></div>');
+	        // same height as the saved link
+	        link.css('height', "10%");
 	    } else{ 
 	        $(module_label).css({
 	            'position': 'absolute',
@@ -525,7 +530,8 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	        link.find("div").css('fill', 'red');
 	        link.css('top', moduleLink["y"] + posY);
 	    } else {
-	    	link.css('top', moduleLink["y"]);
+	    	// not saved yet: y is the click position plus the 25px that is subtracted when the link is saved
+	    	link.css('top', moduleLink["y"] - 25 + posY);
 	    }
 	    link.css('position', 'absolute');
 	    link.css('left', moduleLink["x"] + posX);
@@ -689,7 +695,9 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	
 	    var link;
 	    if(externalLink["type"] == "IMAGE" && externalLinkIcon) {
-	        link = $('<div id="link" data-link-id="' + externalLink["id"] + '"><img src="' + externalLinkIcon + '"></div>');
+	        link = $('<div id="link" class="imageLink" data-link-id="' + externalLink["id"] + '"><img src="' + externalLinkIcon + '" style="height: 100%;"></div>');
+	        // same height as the saved link
+	        link.css('height', "10%");
 	    } else {
 	        $(ext_label).css({
 	            'position': 'absolute',
@@ -703,7 +711,8 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    if(show) {
 	        link.css('top', externalLink["y"] + posY);
 	    } else {
-	    	link.css('top', externalLink["y"]);
+	    	// not saved yet: y is the click position plus the 25px that is subtracted when the link is saved
+	    	link.css('top', externalLink["y"] - 25 + posY);
 	    }
 	
 	    link.css('position', 'absolute');
