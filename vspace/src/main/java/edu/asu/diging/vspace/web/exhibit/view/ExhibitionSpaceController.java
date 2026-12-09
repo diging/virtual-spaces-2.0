@@ -136,8 +136,10 @@ public class ExhibitionSpaceController {
         
         LocalizedText spaceName = spaceManager.getLanguageLocalizedSpaceName(space, exhibitionLanguage);
         LocalizedText spaceDescription = spaceManager.getLanguageLocalizedSpaceDescription(space, exhibitionLanguage);
+        // Links whose target space was deleted have no target and are not shown
         List<ISpaceLinkDisplay> filteredSpaceLinks = spaceLinks.stream().filter(
-                spaceLinkDisplayObj -> !spaceLinkDisplayObj.getLink().getTargetSpace().isHideIncomingLinks())
+                spaceLinkDisplayObj -> spaceLinkDisplayObj.getLink().getTargetSpace() != null
+                        && !spaceLinkDisplayObj.getLink().getTargetSpace().isHideIncomingLinks())
                 .collect(Collectors.toList());
         model.addAttribute("spaceLinks", filteredSpaceLinks);
         model.addAttribute("display", spaceDisplayManager.getBySpace(space));
