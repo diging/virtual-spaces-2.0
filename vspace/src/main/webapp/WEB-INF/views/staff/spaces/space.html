@@ -93,6 +93,11 @@ moduleLinkIconReader.onload = function(e) {
     showModuleLink(createModuleLinkInfo());
 }
 
+// image ids of the saved links (by link id) and images uploaded in the edit forms (by file input id),
+// used to preview a link over the space while it is being edited
+var savedLinkImageIds = {};
+var editLinkImageUploads = {};
+
 var externalLinkIconReader = new FileReader();
 var externalLinkIcon;
 externalLinkIconReader.onload = function(e) {
@@ -177,7 +182,7 @@ function generateSpaceLinks(link,spanId,divId,isModal, posX, posY, posXModal, po
             spaceLink = $('<span id="'+spanId+link.link.id+'" class="alert alertLink alert-primary spaceLink-'+link.link.id+'" role="alert" data-link-id="'+link.link.id+'" data-linkTarget="'+link.link.targetSpace?.id+'" data-linkRotation="'+link.rotation+'" data-linkType="'+link.type+'" data-linkLabel="'+link.link.name+'"><p class="label-'+link.link.id+'">'+link.link.name+'</p></span>');
         }
         else if(link.type == "IMAGE" && link.image != null){
-            var spaceImageURL = [[@{/api/image/}]]+link.image.id;
+            var spaceImageURL = link.image.url || [[@{/api/image/}]]+link.image.id;
             spaceLink = $('<img id="'+spanId+link.link.id+'" class="spaceLink-'+link.link.id+' imageLink" data-link-id="'+link.link.id+'" data-linkTarget="'+link.link.targetSpace?.id+'" data-linkRotation="'+link.rotation+'" data-linkType="'+link.type+'" data-linkLabel="'+link.link.name+'" src="'+spaceImageURL+'" />');
         }
         else if(showDefaultSpaceLinkImage === true){
@@ -205,7 +210,7 @@ function generateModuleLinks(link,spanId,divId,isModal, posX, posY, posXModal, p
             moduleLink = $('<div class="alert alert-primary alertLink moduleLink-'+link.link.id+'" id="'+spanId+link.link.id+'" role="alert" data-link-id="'+link.link.id+'" data-linkTarget="'+link.link.module.id+'" data-linkRotation="'+link.rotation+'" data-linkType="'+link.type+'" data-linkLabel="'+link.link.name+'"><p class="label-'+link.link.id+'">'+link.link.name+'</p></div>');
         }
         else if(link.type=="IMAGE" && link.image != null){
-            var moduleImageURL = [[@{/api/image/}]]+link.image.id;
+            var moduleImageURL = link.image.url || [[@{/api/image/}]]+link.image.id;
             moduleLink = $('<img id="'+spanId+link.link.id+'" class="moduleLink-'+link.link.id+' imageLink" data-link-id="'+link.link.id+'" data-linkTarget="'+link.link.module.id+'" data-linkRotation="'+link.rotation+'" data-linkType="'+link.type+'" data-linkLabel="'+link.link.name+'" src="' + moduleImageURL+'" />');
         }
         else if(showDefaultModuleLinkImage === true){
@@ -229,7 +234,7 @@ function generateExternalLinks(link,spanId,divId,isModal, posX, posY, posXModal,
 		linkDescriptions[link.externalLink.id] = link.externalLink.description;
 		var externalLink = $('<span id="'+spanId+link.externalLink.id+'" data-link-id="'+link.externalLink.id+'" data-linkTarget="'+link.externalLink.externalLink+'" data-linkType="'+link.type+'"  data-howToOpen="'+ link.howToOpen+'" data-linkLabel="'+link.externalLink.name+'" class="externalLink-'+link.externalLink.id+' Info_cz_Class"><svg class="Ellipse_8_c ellipse_class"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c ellipse_class"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c ellipse_class"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-ext-link Icon_awesome_info_staff_e"></span><p class="label-'+link.externalLink.id+'" data-link-id="'+link.externalLink.id+'"><span class="tooltiptext">'+link.externalLink.name+'</span></p></span>');
 		if(link.type=="IMAGE" && link.image != null){
-			var imageURL = [[@{/api/image/}]]+link.image.id;
+			var imageURL = link.image.url || [[@{/api/image/}]]+link.image.id;
 			externalLink = $('<img id="'+spanId+link.externalLink.id+'" data-linkTarget="'+link.externalLink.externalLink+'" data-linkType="'+link.type+'"  data-howToOpen="'+ link.howToOpen+'" data-linkLabel="'+link.externalLink.name+'" class="externalLink-'+link.externalLink.id+' imageLink" data-link-id="'+link.externalLink.id+'" src="'+imageURL+'" />');
 		}
 		else if(showDefaultExternalLinkImage === true){
@@ -318,6 +323,18 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	            var posYModal = $("#bgImage").position().top;
 	            var posX = $("#main-bgImage").position().left;
 	            var posY = $("#main-bgImage").position().top;
+	            
+	            savedLinkImageIds = {};
+	            spaceLinks.concat(moduleLinks).forEach(function(link){
+	                if(link != null && link.image != null){
+	                    savedLinkImageIds[link.link.id] = link.image.id;
+	                }
+	            });
+	            externalLinks.forEach(function(link){
+	                if(link != null && link.image != null){
+	                    savedLinkImageIds[link.externalLink.id] = link.image.id;
+	                }
+	            });
 	            
 	            spaceLinks.forEach(function(link,index){
 	                var spanId= "spacelinkModalId-";
@@ -434,7 +451,9 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    if (spaceLink["type"] == "ALERT") {
 	        link = $('<div id="link" class="alert alert-primary alertLink spaceLink-"' + spaceLink["id"] + '" role="alert" data-link-id="' + spaceLink["id"] + '"><p>'+spaceLink["spaceLinkLabel"]+'</p></div>');
 	    } else if(spaceLink["type"] == "IMAGE" && linkIcon) {
-	        link = $('<div id="link" class="spaceLink-' + spaceLink["id"] + '" data-link-id="' + spaceLink["id"] + '"><img src="' + linkIcon + '"></div>');
+	        link = $('<div id="link" class="spaceLink-' + spaceLink["id"] + ' imageLink" data-link-id="' + spaceLink["id"] + '"><img src="' + linkIcon + '" style="height: 100%;"></div>');
+	        // same height as the saved link
+	        link.css('height', "10%");
 	    } else {
 	        $(space_label).css({
 	            'font-size': "12px",
@@ -457,7 +476,8 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	        } 
 	        link.css('top', spaceLink["y"] + posY);
 	    } else {
-	    	link.css('top', spaceLink["y"]);
+	    	// not saved yet: y is the click position plus the 25px that is subtracted when the link is saved
+	    	link.css('top', spaceLink["y"] - 25 + posY);
 	    }
 	
 	    link.css('position', 'absolute');
@@ -499,7 +519,9 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    if (moduleLink["type"] == "ALERT") {
 	        link = $('<div id="link" class="alert alert-primary alertLink moduleLink-"' + moduleLink["id"] + '" role="alert" data-link-id="' + moduleLink["id"] + '"><p>'+moduleLink["moduleLinkLabel"]+'</p></div>');
 	    } else if(moduleLink["type"] == "IMAGE" && moduleLinkIcon) {
-	        link = $('<div id="link" class="spaceLink-' + moduleLink["id"] + '" data-link-id="' + moduleLink["id"] + '"><img src="' + moduleLinkIcon + '"></div>');
+	        link = $('<div id="link" class="spaceLink-' + moduleLink["id"] + ' imageLink" data-link-id="' + moduleLink["id"] + '"><img src="' + moduleLinkIcon + '" style="height: 100%;"></div>');
+	        // same height as the saved link
+	        link.css('height', "10%");
 	    } else{ 
 	        $(module_label).css({
 	            'position': 'absolute',
@@ -513,7 +535,8 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	        link.find("div").css('fill', 'red');
 	        link.css('top', moduleLink["y"] + posY);
 	    } else {
-	    	link.css('top', moduleLink["y"]);
+	    	// not saved yet: y is the click position plus the 25px that is subtracted when the link is saved
+	    	link.css('top', moduleLink["y"] - 25 + posY);
 	    }
 	    link.css('position', 'absolute');
 	    link.css('left', moduleLink["x"] + posX);
@@ -542,6 +565,12 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	function showModuleLinkEdit(moduleLink, show, posX, posY) {
 	    moduleLink["x"]=storeX;
 	    moduleLink["y"]=storeY;
+	    previewEditedLink("moduleModallinkId-", selectedModuleLinkId, generateModuleLinks, {
+	        link: { id: selectedModuleLinkId, name: moduleLink["moduleLinkLabel"], module: { id: moduleLink["linkedModule"] } },
+	        rotation: moduleLink["rotation"],
+	        type: moduleLink["type"],
+	        image: getEditedLinkImage("editModuleLink", "moduleLinkImageEdit", selectedModuleLinkId)
+	    });
 	    var selectedLinkClass = '#moduleModallinkId-'+selectedModuleLinkId;
 	    var selectedLabelClass = '.label-'+selectedModuleLinkId;
 	    updateLinkProperties(selectedLinkClass,selectedLabelClass,moduleLink["rotation"],posX,posY,moduleLink["moduleLinkLabel"]);
@@ -551,6 +580,12 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	function showSpaceLinkEdit(spaceLink, show, posX, posY) {
 	    spaceLink["x"]=storeX;
 	    spaceLink["y"]=storeY;
+	    previewEditedLink("spacelinkModalId-", selectedSpaceLinkId, generateSpaceLinks, {
+	        link: { id: selectedSpaceLinkId, name: spaceLink["spaceLinkLabel"], targetSpace: { id: spaceLink["linkedSpace"] } },
+	        rotation: spaceLink["rotation"],
+	        type: spaceLink["type"],
+	        image: getEditedLinkImage("editSpaceLink", "spaceLinkImageEdit", selectedSpaceLinkId)
+	    });
 	    var selectedLinkClass = '#spacelinkModalId-'+selectedSpaceLinkId;
 	    var selectedLabelClass = '.label-'+selectedSpaceLinkId;
 	    var selectedUnpublishedIconClass = '.unpublishedClass-'+selectedSpaceLinkId;
@@ -578,11 +613,51 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	function showExternalLinkEdit(externalLink, show, posX, posY) {
 	    externalLink["x"]=storeX;
 	    externalLink["y"]=storeY;
+	    previewEditedLink("externalModallinkId-", selectedExternalLinkId, generateExternalLinks, {
+	        externalLink: { id: selectedExternalLinkId, name: externalLink["externalLinkLabel"], externalLink: externalLink["externalLinkURL"] },
+	        howToOpen: externalLink["tabOpen"],
+	        rotation: 0,
+	        type: externalLink["type"],
+	        image: getEditedLinkImage("editExternalLink", "externalLinkImageEdit", selectedExternalLinkId)
+	    });
 	    var selectedLinkClass = '#externalModallinkId-'+selectedExternalLinkId;
 	    var selectedLabelClass = '.label-'+selectedExternalLinkId;
 	    updateLinkProperties(selectedLinkClass,selectedLabelClass,externalLink["rotation"],posX,posY,externalLink["externalLinkLabel"]);
 	}
 	
+	// image to show for a link that is being edited: a newly uploaded file, an existing image that was
+	// picked, or else the image the link already has
+	function getEditedLinkImage(prefix, fileInputId, linkId) {
+	    var fileInput = $("#" + fileInputId);
+	    if (!fileInput.prop("disabled") && fileInput.val() && editLinkImageUploads[fileInputId]) {
+	        return { url: editLinkImageUploads[fileInputId] };
+	    }
+	    var existingImageId = $("#" + prefix + "-imageId").val();
+	    if (existingImageId) {
+	        return { id: existingImageId };
+	    }
+	    if (savedLinkImageIds[linkId]) {
+	        return { id: savedLinkImageIds[linkId] };
+	    }
+	    return null;
+	}
+
+	// redraws the link that is being edited on the space using the values currently in the edit form,
+	// so changes to its type or image are visible before they are saved
+	function previewEditedLink(spanId, linkId, generateLink, link) {
+	    var oldLink = $("#" + spanId + linkId);
+	    if (linkId == undefined || oldLink.length == 0) {
+	        // nothing to replace yet, e.g. while the links are still being loaded
+	        return;
+	    }
+	    var posXModal = $("#bgImage").position().left;
+	    var posYModal = $("#bgImage").position().top;
+	    link.positionX = parseFloat(oldLink.css("left")) - posXModal;
+	    link.positionY = parseFloat(oldLink.css("top")) - posYModal;
+	    oldLink.remove();
+	    generateLink(link, spanId, "#space", true, 0, 0, posXModal, posYModal);
+	}
+
 	function updateLinkProperties(selectedLinkClass,selectedLabelClass,rotation,x,y,linkLabel, show){
 	    var posX, posY;
 	    if(show) {
@@ -625,7 +700,9 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	
 	    var link;
 	    if(externalLink["type"] == "IMAGE" && externalLinkIcon) {
-	        link = $('<div id="link" data-link-id="' + externalLink["id"] + '"><img src="' + externalLinkIcon + '"></div>');
+	        link = $('<div id="link" class="imageLink" data-link-id="' + externalLink["id"] + '"><img src="' + externalLinkIcon + '" style="height: 100%;"></div>');
+	        // same height as the saved link
+	        link.css('height', "10%");
 	    } else {
 	        $(ext_label).css({
 	            'position': 'absolute',
@@ -639,7 +716,8 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    if(show) {
 	        link.css('top', externalLink["y"] + posY);
 	    } else {
-	    	link.css('top', externalLink["y"]);
+	    	// not saved yet: y is the click position plus the 25px that is subtracted when the link is saved
+	    	link.css('top', externalLink["y"] - 25 + posY);
 	    }
 	
 	    link.css('position', 'absolute');
@@ -1777,6 +1855,33 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	                externalLinkIconReader.readAsDataURL(this.files[0]);
 	            }
 	        });
+
+	        // preview images uploaded in the edit forms over the space
+	        function previewEditUpload(fileInput, showLinkEdit) {
+	            delete editLinkImageUploads[fileInput.id];
+	            if (fileInput.files && fileInput.files[0]) {
+	                var reader = new FileReader();
+	                reader.onload = function(e) {
+	                    editLinkImageUploads[fileInput.id] = e.target.result;
+	                    showLinkEdit();
+	                };
+	                reader.readAsDataURL(fileInput.files[0]);
+	            } else {
+	                showLinkEdit();
+	            }
+	        }
+
+	        $("#spaceLinkImageEdit").change(function() {
+	            previewEditUpload(this, function() { showSpaceLinkEdit(editSpaceLinkInfo()); });
+	        });
+
+	        $("#moduleLinkImageEdit").change(function() {
+	            previewEditUpload(this, function() { showModuleLinkEdit(editModuleLinkInfo()); });
+	        });
+
+	        $("#externalLinkImageEdit").change(function() {
+	            previewEditUpload(this, function() { showExternalLinkEdit(editExternalLinkInfo()); });
+	        });
 	
 	        // ------------ Cancel buttons -----------------
 	
@@ -2527,7 +2632,7 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	                        <div>
 	                            <label for="editSpaceLink-chooseFromExisting" class="mb-0"><small>Choose from existing: </small></label>
 	                            <label for="editSpaceLink-imageId" class="sr-only">Existing image</label>
-	                            <select id="editSpaceLink-imageId" name="editSpaceLink-imageId" class="form-control-xs target" style="height: 50px; width: 200px;">
+	                            <select id="editSpaceLink-imageId" name="editSpaceLink-imageId" class="form-control-xs spacelink-targetEdit" style="height: 50px; width: 200px;">
 	                                <option selected value="">Choose from existing</option>
 	                            </select>
 	                        </div>
@@ -2649,7 +2754,7 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
                             <div>
                                 <label for="editModuleLink-chooseFromExisting" class="mb-0"><small>Choose from existing: </small></label>
                                 <label for="editModuleLink-imageId" class="sr-only">Existing image</label>
-                                <select id="editModuleLink-imageId" name="editModuleLink-imageId" class="form-control-xs target" style="height: 50px; width: 200px;">
+                                <select id="editModuleLink-imageId" name="editModuleLink-imageId" class="form-control-xs modulelink-targetEdit" style="height: 50px; width: 200px;">
                                     <option selected value="">Choose from existing</option>
                                 </select>
                             </div>
@@ -2772,7 +2877,7 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
                             <div>
                                 <label for="editExternalLink-chooseFromExisting" class="mb-0"><small>Choose from existing: </small></label>
                                 <label for="editExternalLink-imageId" class="sr-only">Existing image</label>
-                                <select id="editExternalLink-imageId" name="editExternalLink-imageId" class="form-control-xs target" style="height: 50px; width: 200px;">
+                                <select id="editExternalLink-imageId" name="editExternalLink-imageId" class="form-control-xs externallink-targetEdit" style="height: 50px; width: 200px;">
                                     <option selected value="">Choose from existing</option>
                                 </select>
                             </div>
