@@ -289,7 +289,8 @@
                 linkDisplay = $('<div class="alert alert-primary" role="alert"><span class="tooltiptextalert"></span></div>');
                 linkDisplay.find(".tooltiptextalert").text(link.name);
             } else if (link.type == "IMAGE" && link.imageSrc) {
-                linkDisplay = $('<img/>').attr("src", link.imageSrc);
+                // same height the staff and public space pages give link images, otherwise they show at natural size
+                linkDisplay = $('<img/>').attr("src", link.imageSrc).css('height', '10vh');
             } else if (link.defaultImageSrc) {
                 // custom default link image of the exhibition, drawn like on the live space page
                 linkDisplay = $('<div class="Info_cz_Class"><img width="30" height="30" style="border-radius: 50%"/><span class="tooltiptext"></span></div>');
