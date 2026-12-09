@@ -58,6 +58,8 @@ $(window).on("load", function() {
 //store where a user clicked on an image
 var storeX;
 var storeY;
+// link descriptions by link id, filled in drawLinks() and used to prefill the edit forms
+var linkDescriptions = {};
 var selectedModuleLinkId;
 var selectedSpaceLinkId;
 var selectedExternalLinkId;
@@ -169,6 +171,7 @@ function setLabelPosition(link,id, positionX, positionY){
 
 function generateSpaceLinks(link,spanId,divId,isModal, posX, posY, posXModal, posYModal){
     if(link != null){
+        linkDescriptions[link.link.id] = link.link.description;
         var spaceLink =$('<span id="'+spanId+link.link.id+'" data-link-id="'+link.link.id+'" data-linkTarget="'+link.link.targetSpace?.id+'" data-linkRotation="'+link.rotation+'" data-linkType="'+link.type+'" data-linkLabel="'+link.link.name+'" class="spaceLink-'+link.link.id+' Info_cz_Class"><svg class="Ellipse_8_c ellipse_class"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c ellipse_class"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c ellipse_class"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-move Icon_awesome_info_staff_c"></span><p class="label-'+link.link.id+'" data-link-id="'+link.link.id+'"><span class="tooltiptext">'+link.link.name+'</span></p></span>');
         if(link.type == "ALERT"){
             spaceLink = $('<span id="'+spanId+link.link.id+'" class="alert alertLink alert-primary spaceLink-'+link.link.id+'" role="alert" data-link-id="'+link.link.id+'" data-linkTarget="'+link.link.targetSpace?.id+'" data-linkRotation="'+link.rotation+'" data-linkType="'+link.type+'" data-linkLabel="'+link.link.name+'"><p class="label-'+link.link.id+'">'+link.link.name+'</p></span>');
@@ -196,6 +199,7 @@ function generateSpaceLinks(link,spanId,divId,isModal, posX, posY, posXModal, po
 
 function generateModuleLinks(link,spanId,divId,isModal, posX, posY, posXModal, posYModal){
     if(link != null){
+        linkDescriptions[link.link.id] = link.link.description;
         var moduleLink = $('<span id="'+spanId+link.link.id+'" data-link-id="'+link.link.id+'" data-linkTarget="'+link.link.module.id+'" data-linkRotation="'+link.rotation+'" data-linkType="'+link.type+'" data-linkLabel="'+link.link.name+'" class="moduleLink-'+link.link.id+' Info_cz_Class"><svg class="Ellipse_8_c ellipse_class"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c ellipse_class"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c ellipse_class"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-info Icon_awesome_info_staff_m"></span><p class="label-'+link.link.id+'" data-link-id="'+link.link.id+'"><span class="tooltiptext">'+link.link.name+'</span></p></span>');
         if(link.type=="ALERT"){
             moduleLink = $('<div class="alert alert-primary alertLink moduleLink-'+link.link.id+'" id="'+spanId+link.link.id+'" role="alert" data-link-id="'+link.link.id+'" data-linkTarget="'+link.link.module.id+'" data-linkRotation="'+link.rotation+'" data-linkType="'+link.type+'" data-linkLabel="'+link.link.name+'"><p class="label-'+link.link.id+'">'+link.link.name+'</p></div>');
@@ -222,6 +226,7 @@ function generateModuleLinks(link,spanId,divId,isModal, posX, posY, posXModal, p
 
 function generateExternalLinks(link,spanId,divId,isModal, posX, posY, posXModal, posYModal){
 	if(link != null){
+		linkDescriptions[link.externalLink.id] = link.externalLink.description;
 		var externalLink = $('<span id="'+spanId+link.externalLink.id+'" data-link-id="'+link.externalLink.id+'" data-linkTarget="'+link.externalLink.externalLink+'" data-linkType="'+link.type+'"  data-howToOpen="'+ link.howToOpen+'" data-linkLabel="'+link.externalLink.name+'" class="externalLink-'+link.externalLink.id+' Info_cz_Class"><svg class="Ellipse_8_c ellipse_class"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c ellipse_class"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c ellipse_class"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-ext-link Icon_awesome_info_staff_e"></span><p class="label-'+link.externalLink.id+'" data-link-id="'+link.externalLink.id+'"><span class="tooltiptext">'+link.externalLink.name+'</span></p></span>');
 		if(link.type=="IMAGE" && link.image != null){
 			var imageURL = [[@{/api/image/}]]+link.image.id;
@@ -765,6 +770,7 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    $("#spaceLinkDisplayId").val(displayLinkId);
 	    $("#spaceLinkInfoLabelEdit").text(spaceLinkName);
 	    $("#spaceLinkLabelEdit").val(spaceLinkName);
+	    $("#spaceLinkDescEdit").val(linkDescriptions[spaceLinkId] || "");
 	    $("#spaceLinkId").val(spaceLinkId);
 	    $("#spaceLinkIdValueEdit").val(spaceLinkId);
 	    $("#spaceLinkRotationEdit").val(rotation);
@@ -807,6 +813,7 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    $("#moduleLinkDisplayId").val(displayLinkId);
 	    $("#moduleLinkInfoLabelEdit").text(moduleLinkName);
 	    $("#moduleLinkLabelEdit").val(moduleLinkName);
+	    $("#moduleLinkDescEdit").val(linkDescriptions[moduleLinkId] || "");
 	    $("#moduleLinkId").val(moduleLinkId);
 	    $("#moduleLinkIdValueEdit").val(moduleLinkId);
 	    $("#moduleLinkRotationEdit").val(rotation);
@@ -842,6 +849,7 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	    $("#externalLinkDisplayId").val(displayLinkId);
 	    $("#externalLinkInfoLabelEdit").text(linkName);
 	    $("#externalLinkLabelEdit").val(linkName);
+	    $("#externalLinkDescEdit").val(linkDescriptions[linkId] || "");
 	    $("#externalLinkIdValueEdit").val(linkId);
 	    $("#externalLinkURLEdit").val(externalLinkURL);
 	    $('#extTypeEdit option[value="'+linkType+'"]').prop("selected", true);
@@ -2062,6 +2070,15 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	                        <input class="form-control-sm target" style="background: var(--base-grey); width: inherit;" type="text" name="spaceLinkLabel" id="spaceLinkLabel">
 	                    </div>
 	                </div>
+
+	                <div class="row">
+	                    <div class="col-sm-4">
+	                        <label for="spaceLinkDesc">Description</label>
+	                    </div>
+	                    <div class="col-sm-8">
+	                        <textarea class="form-control-sm" style="background: var(--base-grey); width: inherit;" rows="2" name="spaceLinkDesc" id="spaceLinkDesc"></textarea>
+	                    </div>
+	                </div>
 	
 	                <div class="row">
 	                    <div class="col-sm-4">
@@ -2159,6 +2176,16 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	                            name="moduleLinkLabel" id="moduleLinkLabel">
 	                    </div>
 	                </div>
+
+	                <div class="row">
+	                    <div class="col-sm-4">
+	                        <label for="moduleLinkDesc">Description</label>
+	                    </div>
+	                    <div class="col-sm-8">
+	                        <textarea class="form-control-sm" style="width: inherit; background: var(--base-grey)" rows="2"
+	                            name="moduleLinkDesc" id="moduleLinkDesc"></textarea>
+	                    </div>
+	                </div>
 					
 					<div class="row">
 	                    <div class="col-sm-4">
@@ -2243,6 +2270,16 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	                	<div class="col-sm-8">
 	                		<input class="form-control-sm extlink-target" type="text" style="width: inherit; background: var(--base-grey)"
 	                			 name="externalLinkLabel" id="externalLinkLabel">	
+	                	</div>
+	                </div>
+
+	                <div class="row">
+	                	<div class="col-sm-4">
+	                		<label for="externalLinkDesc">Description</label>
+	                	</div>
+	                	<div class="col-sm-8">
+	                		<textarea class="form-control-sm" style="width: inherit; background: var(--base-grey)" rows="2"
+	                			name="externalLinkDesc" id="externalLinkDesc"></textarea>
 	                	</div>
 	                </div>
 	                 
@@ -2437,6 +2474,16 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
 	                            id="spaceLinkLabelEdit" style="width: inherit; background: var(--base-grey)" />
 	                    </div>
 	                </div>
+
+	                <div class="row">
+	                    <div class="col-sm-4">
+	                        <label for="spaceLinkDescEdit">Description</label>
+	                    </div>
+	                    <div class="col-sm-8">
+	                        <textarea class="form-control-sm" rows="2" name="spaceLinkDesc"
+	                            id="spaceLinkDescEdit" style="width: inherit; background: var(--base-grey)"></textarea>
+	                    </div>
+	                </div>
 	
 	                <div class="row">
 	                    <div class="col-sm-4">
@@ -2552,6 +2599,16 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
                     </div>
                     <div class="row">
                         <div class="col-sm-4">
+                            <label for="moduleLinkDescEdit">Description:</label>
+                        </div>
+                        <div class="col-sm-8">
+                            <textarea class="form-control-sm" rows="2" name="moduleLinkDesc"
+                                id="moduleLinkDescEdit"
+                                style="width: inherit; background: var(--base-grey)"></textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-4">
                             <label>Type:</label>
                         </div>
                         <div class="col-sm-8">
@@ -2649,6 +2706,17 @@ function generateTextBlock(block,spanId,divId,isModal, posX, posY, posXModal, po
                                 type="text" name="externalLinkLabel"
                                 id="externalLinkLabelEdit"
                                 style="width: inherit; background: var(--base-grey)"><br>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <label for="externalLinkDescEdit">Description:</label>
+                        </div>
+                        <div class="col-sm-8">
+                            <textarea class="form-control-sm" rows="2" name="externalLinkDesc"
+                                id="externalLinkDescEdit"
+                                style="width: inherit; background: var(--base-grey)"></textarea>
                         </div>
                     </div>
 

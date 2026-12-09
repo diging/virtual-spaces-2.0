@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import edu.asu.diging.vspace.core.model.IBiblioBlock;
 import edu.asu.diging.vspace.core.model.IModule;
 import edu.asu.diging.vspace.core.model.ISlide;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IBiblioBlockManager;
 import edu.asu.diging.vspace.core.services.IModuleManager;
 import edu.asu.diging.vspace.core.services.IReferenceManager;
 import edu.asu.diging.vspace.core.services.ISlideManager;
@@ -26,7 +26,7 @@ public class DeleteReferenceController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IBiblioBlockManager biblioBlockManager;
     
     @Autowired
     private IModuleManager moduleManager;
@@ -51,7 +51,7 @@ public class DeleteReferenceController {
             logger.warn("Module Id does not exist, 404 not found.");
             return new ResponseEntity<String>(HttpStatus.NOT_FOUND);
         }
-        IBiblioBlock biblio = contentBlockManager.getBiblioBlock(biblioId);
+        IBiblioBlock biblio = biblioBlockManager.getContentBlock(biblioId);
         if(biblio==null) {
             logger.warn("Biblio Block Id does not exist, 404 not found.");
             return new ResponseEntity<String>(HttpStatus.NOT_FOUND);

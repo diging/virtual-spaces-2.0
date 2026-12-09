@@ -25,6 +25,20 @@
     visibility: visible;
 }
 
+.Info_cz_Class .tooltiptext.hasDescription {
+    width: 220px;
+    left: -95px;
+    padding: 4px 8px;
+}
+
+.tooltiptext .linkDescription {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    opacity: 0.85;
+    white-space: normal;
+}
+
 .sidenav {
     height: 100%;
     width: 0;
@@ -377,6 +391,27 @@
 		    	toggleImgSize(false);
 		});
 		
+		function escapeLinkText(text) {
+			return $('<div></div>').text(text == null ? '' : text).html();
+		}
+
+		// tooltip shown when hovering a link: the link name and, if there is one, its description
+		function linkTooltip(name, description) {
+			if (description == null || description.trim() === '') {
+				return '<span class="tooltiptext">' + escapeLinkText(name) + '</span>';
+			}
+			return '<span class="tooltiptext hasDescription">' + escapeLinkText(name)
+				+ '<span class="linkDescription">' + escapeLinkText(description) + '</span></span>';
+		}
+
+		// image links have no tooltip element, so the browser tooltip is used instead
+		function linkTitle(name, description) {
+			if (description == null || description.trim() === '') {
+				return name;
+			}
+			return name + ': ' + description;
+		}
+
 		function drawLinks() {
 			var spaceLinks = [[${spaceLinks}]];
 			var moduleLinks = [[${moduleList}]];
@@ -397,17 +432,18 @@
     		        else{
     		        	spaceLink.attr("href", link.link.targetSpace.id);
     		        }
-    		        var linkDisplay = $('<div class="InfoSpace_'+index+' Info_cz_Class"><svg class="Ellipse_8_c"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-move Icon_awesome_info_c"></span><span class="tooltiptext">'+link.link.name+'</span></div>');
+    		        var linkDisplay = $('<div class="InfoSpace_'+index+' Info_cz_Class"><svg class="Ellipse_8_c"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-move Icon_awesome_info_c"></span>'+linkTooltip(link.link.name, link.link.description)+'</div>');
     		        if(link.type=="ALERT"){
     		            linkDisplay = $('<div class="InfoSpace_'+index+' alert alert-primary" role="alert"><span class="tooltiptextalert">'+link.link.name+'</span></div>');
     		        }
     		        else if(link.type=="IMAGE" && link.image != null){
                         var spaceImageURL = [[@{/api/image/}]]+link.image.id;
                         linkDisplay = $('<img class="InfoSpace_'+index+'" src="'+spaceImageURL+'" />').css('height', LINK_IMAGE_HEIGHT);
+                        linkDisplay.attr('title', linkTitle(link.link.name, link.link.description));
     		        }
     		        else if(showDefaultSpaceLinkImage === true){
                         var defaultSpaceLinkImageURL = [[@{/api/image/default/link/space/}]];
-                        linkDisplay = $('<div class="InfoSpace_'+index+' Info_cz_Class"><img src="'+defaultSpaceLinkImageURL+'" width="30" height="30" style="border-radius: 50%"/><span class="tooltiptext">'+link.link.name+'</span></div>');
+                        linkDisplay = $('<div class="InfoSpace_'+index+' Info_cz_Class"><img src="'+defaultSpaceLinkImageURL+'" width="30" height="30" style="border-radius: 50%"/>'+linkTooltip(link.link.name, link.link.description)+'</div>');
     		        }
     		        linkDisplay.css('position', 'absolute');
     		        linkDisplay.css('transform', 'rotate('+link.rotation+'deg)');
@@ -441,14 +477,15 @@
     		        	 moduleLinkURL = [[@{|/exhibit/${space?.id}/module/|}]]+link.link.module.id;
     		        }
     		        moduleLink.attr("href", moduleLinkURL);
-    		        var linkDisplay = $('<div class="InfoModule_'+index+' Info_cz_Class"><svg class="Ellipse_8_c"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-move Icon_awesome_info_m"></span><span class="tooltiptext">'+link.link.name+'</span></div>');
+    		        var linkDisplay = $('<div class="InfoModule_'+index+' Info_cz_Class"><svg class="Ellipse_8_c"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-move Icon_awesome_info_m"></span>'+linkTooltip(link.link.name, link.link.description)+'</div>');
     		        if(link.type=="IMAGE" && link.image != null){
                         var moduleImageURL = [[@{/api/image/}]]+link.image.id;
                         linkDisplay = $('<img class="InfoModule_'+index+'" src="'+moduleImageURL+'" />').css('height', LINK_IMAGE_HEIGHT);
+                        linkDisplay.attr('title', linkTitle(link.link.name, link.link.description));
                 	}
     		        else if(showDefaultModuleLinkImage === true){
                         var defaultModuleLinkImageURL = [[@{/api/image/default/link/module/}]];
-                        linkDisplay = $('<div class="InfoModule_'+index+' Info_cz_Class"><img src="'+defaultModuleLinkImageURL+'" width="30" height="30" style="border-radius: 50%"/><span class="tooltiptext">'+link.link.name+'</span></div>');
+                        linkDisplay = $('<div class="InfoModule_'+index+' Info_cz_Class"><img src="'+defaultModuleLinkImageURL+'" width="30" height="30" style="border-radius: 50%"/>'+linkTooltip(link.link.name, link.link.description)+'</div>');
     		        }
     		        linkDisplay.css('position', 'absolute');
     		        linkDisplay.css('transform', 'rotate('+link.rotation+'deg)');
@@ -475,7 +512,7 @@
                     var posY = $("#space").position().top;
                     var externalLink = $('<a></a>');
                     externalLink.attr('href', link.externalLink.externalLink);
-                    var linkDisplay = $('<div class="InfoExt_'+index+' Info_cz_Class"><svg class="Ellipse_8_c"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-ext-link Icon_awesome_info_e"></span><span class="tooltiptext">'+link.externalLink.name+'</span></div>');
+                    var linkDisplay = $('<div class="InfoExt_'+index+' Info_cz_Class"><svg class="Ellipse_8_c"><ellipse fill="rgba(222,222,222,1)" class="Ellipse_8_c_Class" rx="14.5" ry="14.5" cx="14.5" cy="14.5"></ellipse></svg><svg class="Ellipse_10_c"><ellipse fill="rgba(240,240,240,1)" class="Ellipse_10_c_Class" rx="12.5" ry="12.5" cx="12.5" cy="12.5"></ellipse></svg><svg class="Ellipse_9_c"><ellipse fill="rgba(255,255,255,1)" class="Ellipse_9_c_Class" rx="10.5" ry="10.5" cx="10.5" cy="10.5"></ellipse></svg><span class="icon-ext-link Icon_awesome_info_e"></span>'+linkTooltip(link.externalLink.name, link.externalLink.description)+'</div>');
                     if(link.howToOpen == null || link.howToOpen == "NEWWINDOW" ){
     		        	externalLink.attr('target', "_blank");
     		        } else {
@@ -487,10 +524,11 @@
                     else if(link.type=="IMAGE" && link.image != null){
     		        	var extImageURL = [[@{/api/image/}]]+link.image.id;
     		        	linkDisplay = $('<img class="InfoExt_'+index+'" src="'+extImageURL+'" />').css('height', LINK_IMAGE_HEIGHT);
+    		        	linkDisplay.attr('title', linkTitle(link.externalLink.name, link.externalLink.description));
                 	}
                     else if(showDefaultExternalLinkImage === true){
                         var defaultExtLinkImageURL = [[@{/api/image/default/link/external/}]];
-                        linkDisplay = $('<div class="InfoExt_'+index+' Info_cz_Class"><img src="'+defaultExtLinkImageURL+'" width="30" height="30" style="border-radius: 50%"/><span class="tooltiptext">'+link.externalLink.name+'</span></div>');
+                        linkDisplay = $('<div class="InfoExt_'+index+' Info_cz_Class"><img src="'+defaultExtLinkImageURL+'" width="30" height="30" style="border-radius: 50%"/>'+linkTooltip(link.externalLink.name, link.externalLink.description)+'</div>');
     		        }
                     linkDisplay.css('position', 'absolute');
                     linkDisplay.css('transform', 'rotate('+link.rotation+'deg)');
