@@ -30,9 +30,11 @@ public class ExhibitionModuleController {
     @Autowired
     private IExhibitionManager exhibitManager;
 
-    @RequestMapping(value = { "/exhibit/{spaceId}/module/{id}", "/preview/{"+ExhibitionConstants.PREVIEW_ID+"}/{spaceId}/module/{id}" })
+    @RequestMapping(value = { "/exhibit/{spaceId}/module/{id}", "/preview/{"+ExhibitionConstants.PREVIEW_ID+"}/{spaceId}/module/{id}",
+            "/exhibit/{spaceId}/module/{id}/{languageCode}", "/preview/{"+ExhibitionConstants.PREVIEW_ID+"}/{spaceId}/module/{id}/{languageCode}" })
     public String module(@PathVariable("id") String id, @PathVariable("spaceId") String spaceId,
-            @PathVariable(name = ExhibitionConstants.PREVIEW_ID, required = false) String previewId, Model model)
+            @PathVariable(name = ExhibitionConstants.PREVIEW_ID, required = false) String previewId,
+            @PathVariable(name = "languageCode", required = false) String languageCode, Model model)
             throws SpaceNotFoundException, ModuleNotFoundException {
 
         ISpace space = spaceManager.getSpace(spaceId);
@@ -51,10 +53,12 @@ public class ExhibitionModuleController {
         IExhibition exhibition = exhibitManager.getStartExhibition();
         model.addAttribute("exhibitionConfig", exhibition);
         String startSequenceID = module.getStartSequence().getId();
+        // keep the language the visitor selected when entering the module
+        String languageSuffix = languageCode != null ? "/" + languageCode : "";
         if (previewId != null) {
-            return "redirect:/preview/" + previewId + "/" + spaceId + "/module/" + id + "/sequence/" + startSequenceID;
+            return "redirect:/preview/" + previewId + "/" + spaceId + "/module/" + id + "/sequence/" + startSequenceID + languageSuffix;
         } else {
-            return "redirect:/exhibit/" + spaceId + "/module/" + id + "/sequence/" + startSequenceID;
+            return "redirect:/exhibit/" + spaceId + "/module/" + id + "/sequence/" + startSequenceID + languageSuffix;
         }
     }
 }

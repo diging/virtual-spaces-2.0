@@ -45,10 +45,13 @@ public class ExhibitionSequencesController {
 
     @RequestMapping(value = { 
         "/exhibit/{spaceId}/module/{moduleId}/sequence/{sequenceId}",
-        "/preview/{"+ExhibitionConstants.PREVIEW_ID+"}/{spaceId}/module/{moduleId}/sequence/{sequenceId}" })
+        "/preview/{"+ExhibitionConstants.PREVIEW_ID+"}/{spaceId}/module/{moduleId}/sequence/{sequenceId}",
+        "/exhibit/{spaceId}/module/{moduleId}/sequence/{sequenceId}/{languageCode}",
+        "/preview/{"+ExhibitionConstants.PREVIEW_ID+"}/{spaceId}/module/{moduleId}/sequence/{sequenceId}/{languageCode}" })
     public String sequence(Model model, @PathVariable("sequenceId") String sequenceId,
             @PathVariable("moduleId") String moduleId, @PathVariable("spaceId") String spaceId,
             @PathVariable(name = ExhibitionConstants.PREVIEW_ID, required = false) String previewId,
+            @PathVariable(name = "languageCode", required = false) String languageCode,
             @RequestParam(required = false, name = "branchingPoint") String branchingPointId,
             @RequestParam(required = false, name = "previousSequenceId") String previousSequenceId,
             @RequestParam(required = false, name = "clearHistory") Boolean clearHistory) throws ModuleNotFoundException,
@@ -80,9 +83,11 @@ public class ExhibitionSequencesController {
             sequenceHistory.flushFromHistory();
         }
         
-        IExhibition exhibition = exhibitionManager.getStartExhibition();
-        IExhibitionLanguage defaultLanguage = exhibitionManager.getDefaultLanguage(exhibition);
-        String languageCode = defaultLanguage != null ? defaultLanguage.getCode() : "en";
+        if (languageCode == null) {
+            IExhibition exhibition = exhibitionManager.getStartExhibition();
+            IExhibitionLanguage defaultLanguage = exhibitionManager.getDefaultLanguage(exhibition);
+            languageCode = defaultLanguage != null ? defaultLanguage.getCode() : "en";
+        }
         
         if (previewId != null) {
             return String.format(
