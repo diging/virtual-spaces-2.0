@@ -21,7 +21,7 @@ import edu.asu.diging.vspace.core.model.IReference;
 import edu.asu.diging.vspace.core.model.SortByField;
 import edu.asu.diging.vspace.core.model.impl.BiblioBlock;
 import edu.asu.diging.vspace.core.model.impl.Reference;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IBiblioBlockManager;
 import edu.asu.diging.vspace.core.services.IReferenceManager;
 
 @Service
@@ -42,7 +42,7 @@ public class ReferenceManager implements IReferenceManager {
     private ReferenceRepository referenceRepo;
     
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IBiblioBlockManager biblioBlockManager;
     
     @Value("${page_size}")
     private int pageSize;
@@ -75,7 +75,7 @@ public class ReferenceManager implements IReferenceManager {
             reference.setPublic(true);
         }
 
-        BiblioBlock biblio = contentBlockManager.getBiblioBlock(biblioId);
+        BiblioBlock biblio = (BiblioBlock) biblioBlockManager.getContentBlock(biblioId);
         reference.getBiblios().add(biblio);
         return referenceRepo.save((Reference) reference);
     }

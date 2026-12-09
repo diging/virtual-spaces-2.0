@@ -46,7 +46,8 @@ public abstract class LinkManager<L extends ILink<T>, T extends IVSpaceElement, 
 
     @Override
     public U createLink(String title, String id, float positionX, float positionY, int rotation, String linkedId,
-            String linkLabel, DisplayType displayType, byte[] linkImage, String imageFilename, String existingImageId)
+            String linkLabel, String linkDesc, DisplayType displayType, byte[] linkImage, String imageFilename,
+            String existingImageId)
             throws SpaceDoesNotExistException, ImageCouldNotBeStoredException, ImageDoesNotExistException {
 
         // look up the chosen image first so that nothing is saved if it does not exist
@@ -54,6 +55,7 @@ public abstract class LinkManager<L extends ILink<T>, T extends IVSpaceElement, 
         L link = createLinkObject(title, id);
         T target = getTarget(linkedId);
         link.setName(linkLabel);
+        link.setDescription(linkDesc);
         link.setTarget(target);
         U displayLink = createDisplayLink(link);
         setDisplayProperties(displayLink, id, positionX, positionY, rotation, displayType, linkImage, imageFilename,
@@ -64,8 +66,8 @@ public abstract class LinkManager<L extends ILink<T>, T extends IVSpaceElement, 
     
     @Override
     public U updateLink(String title, String id, float positionX, float positionY, int rotation, String linkedId,
-            String linkLabel, String linkId, String linkDisplayId, DisplayType displayType, byte[] linkImage,
-            String imageFilename, String existingImageId)
+            String linkLabel, String linkDesc, String linkId, String linkDisplayId, DisplayType displayType,
+            byte[] linkImage, String imageFilename, String existingImageId)
             throws SpaceDoesNotExistException, LinkDoesNotExistsException, ImageCouldNotBeStoredException,
             ImageDoesNotExistException {
 
@@ -75,6 +77,7 @@ public abstract class LinkManager<L extends ILink<T>, T extends IVSpaceElement, 
         L link = getLink(linkId);
         T target = getTarget(linkedId);
         link.setName(title);
+        link.setDescription(linkDesc);
         link.setTarget(target);
         U displayLink = getDisplayLink(linkDisplayId);
         setDisplayProperties(displayLink, id, positionX, positionY, rotation, displayType, linkImage, imageFilename,
