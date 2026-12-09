@@ -20,7 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import edu.asu.diging.vspace.core.exception.VideoCouldNotBeStoredException;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IVideoBlockManager;
 import edu.asu.diging.vspace.core.services.impl.CreationReturnValue;
 
 @Controller
@@ -29,7 +29,7 @@ public class AddVideoBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IVideoBlockManager videoBlockManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/video", method = RequestMethod.POST)
     public ResponseEntity<String> addVideoBlock(@PathVariable("id") String slideId,
@@ -37,8 +37,7 @@ public class AddVideoBlockController {
             @RequestParam(required = false) String url, @RequestParam(required = false) String videoTitle,
             Principal principal, RedirectAttributes attributes) throws IOException {
 
-        Integer contentOrder = contentBlockManager.findMaxContentOrder(slideId);
-        contentOrder = contentOrder == null ? 0 : contentOrder + 1;
+
         String videoId;
         try {
             if (videoFile == null && url.isEmpty()) {
@@ -50,8 +49,8 @@ public class AddVideoBlockController {
                 video = videoFile.getBytes();
                 fileName = videoFile.getOriginalFilename();
             }
-            CreationReturnValue videoBlockValue = contentBlockManager.createVideoBlock(slideId, video,
-                    (videoFile != null) ? videoFile.getSize() : null, fileName, url, contentOrder, videoTitle);
+            CreationReturnValue videoBlockValue = videoBlockManager.createVideoBlock(slideId, video,
+                    (videoFile != null) ? videoFile.getSize() : null, fileName, url, videoTitle);
             videoId = videoBlockValue.getElement().getId();
         } catch (VideoCouldNotBeStoredException e) {
             logger.warn("Video block could not be stored, bad request.", e);

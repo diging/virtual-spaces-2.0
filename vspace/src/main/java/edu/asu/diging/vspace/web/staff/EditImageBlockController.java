@@ -23,7 +23,7 @@ import edu.asu.diging.vspace.core.exception.ImageCouldNotBeStoredException;
 import edu.asu.diging.vspace.core.exception.ImageDoesNotExistException;
 import edu.asu.diging.vspace.core.model.IImageBlock;
 import edu.asu.diging.vspace.core.model.IVSImage;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IImageBlockManager;
 import edu.asu.diging.vspace.core.services.IImageService;
 
 @Controller
@@ -32,7 +32,7 @@ public class EditImageBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IImageBlockManager imageBlockManager;
 
     @Autowired
     private IImageService imageService;
@@ -44,7 +44,7 @@ public class EditImageBlockController {
             @RequestParam(value = "imageId", required = false) String imageId, RedirectAttributes attributes)
             throws IOException {
 
-        IImageBlock imageBlock = contentBlockManager.getImageBlock(blockId);
+        IImageBlock imageBlock = imageBlockManager.getContentBlock(blockId);
         if (imageId != null && !imageId.trim().isEmpty()) {
             IVSImage image = null;
             try {
@@ -53,13 +53,13 @@ public class EditImageBlockController {
                 logger.error("Image does not exist.", e);
                 return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
             }
-            contentBlockManager.updateImageBlock(imageBlock, image);
+            imageBlockManager.updateImageBlock(imageBlock, image);
         } else {
             if (file != null) {
                 byte[] image = file.getBytes();
                 String filename = file.getOriginalFilename();
                 try {
-                    contentBlockManager.updateImageBlock(imageBlock, image, filename);
+                    imageBlockManager.updateImageBlock(imageBlock, image, filename);
                 } catch (ImageCouldNotBeStoredException e) {
                     ObjectMapper mapper = new ObjectMapper();
                     ObjectNode node = mapper.createObjectNode();

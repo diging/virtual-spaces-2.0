@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import edu.asu.diging.vspace.core.exception.ImageCouldNotBeStoredException;
+import edu.asu.diging.vspace.core.exception.ImageDoesNotExistException;
 import edu.asu.diging.vspace.core.exception.LinkDoesNotExistsException;
 import edu.asu.diging.vspace.core.exception.SpaceDoesNotExistException;
 import edu.asu.diging.vspace.core.model.display.DisplayType;
@@ -33,9 +34,11 @@ public class EditModuleLinkController extends EditSpaceLinksController {
             @RequestParam("y") String y, @RequestParam("rotation") String rotation,
             @RequestParam("moduleLinkLabel") String title, @RequestParam("linkedModule") String linkedModuleId,
             @RequestParam("moduleLinkLabel") String moduleLinkLabel,
+            @RequestParam(value = "moduleLinkDesc", required = false) String moduleLinkDesc,
             @RequestParam("moduleLinkIdValueEdit") String moduleLinkIdValueEdit,
             @RequestParam("moduleLinkDisplayId") String moduleLinkDisplayId, @RequestParam("type") String displayType,
-            @RequestParam("moduleLinkImage") MultipartFile file) throws NumberFormatException,
+            @RequestParam(value = "moduleLinkImage", required = false) MultipartFile file,
+            @RequestParam(value = "editModuleLink-imageId", required = false) String existingImageId) throws NumberFormatException,
             SpaceDoesNotExistException, LinkDoesNotExistsException, IOException, ImageCouldNotBeStoredException {
 
         ResponseEntity<String> validation = checkIfSpaceExists(spaceManager, id, x, y);
@@ -49,9 +52,14 @@ public class EditModuleLinkController extends EditSpaceLinksController {
             filename = file.getOriginalFilename();
         }
         DisplayType type = displayType.isEmpty() ? null : DisplayType.valueOf(displayType);
-        IModuleLinkDisplay display = (IModuleLinkDisplay) moduleLinkManager.updateLink(title, id, new Float(x),
-                new Float(y), new Integer(rotation), linkedModuleId, moduleLinkLabel, moduleLinkIdValueEdit,
-                moduleLinkDisplayId, type, linkImage, filename);
+        IModuleLinkDisplay display;
+        try {
+            display = (IModuleLinkDisplay) moduleLinkManager.updateLink(title, id, new Float(x), new Float(y),
+                    new Integer(rotation), linkedModuleId, moduleLinkLabel, moduleLinkDesc, moduleLinkIdValueEdit,
+                    moduleLinkDisplayId, type, linkImage, filename, existingImageId);
+        } catch (ImageDoesNotExistException e) {
+            return imageNotFound();
+        }
         return success(display.getLink().getId(), display.getId(), display.getPositionX(), display.getPositionY(),
                 display.getRotation(), null, title, displayType, linkedModuleId, null);
     }
