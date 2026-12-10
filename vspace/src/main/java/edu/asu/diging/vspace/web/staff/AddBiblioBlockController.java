@@ -16,7 +16,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.asu.diging.vspace.core.model.IBiblioBlock;
 import edu.asu.diging.vspace.core.model.impl.BiblioBlock;
 import edu.asu.diging.vspace.core.model.impl.BiblioBlockData;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IBiblioBlockManager;
 
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.*;
 public class AddBiblioBlockController {
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IBiblioBlockManager biblioBlockManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/bibliography", method = RequestMethod.POST)
     public ResponseEntity<BiblioBlock> addBiblioBlock(@PathVariable("id") String slideId,
@@ -35,10 +35,8 @@ public class AddBiblioBlockController {
         
         String biblioTitle = biblioBlockData.getBiblioTitle();
         String description = biblioBlockData.getDescription();
-        Integer contentOrder = contentBlockManager.findMaxContentOrder(slideId);
-        contentOrder = contentOrder == null ? 0 : contentOrder + 1;
 
-        IBiblioBlock biblioBlock = contentBlockManager.createBiblioBlock(slideId, biblioTitle, description, contentOrder);
+        IBiblioBlock biblioBlock = biblioBlockManager.createBiblioBlock(slideId, biblioTitle, description);
         return new ResponseEntity<>((BiblioBlock) biblioBlock, HttpStatus.OK);
     }
 

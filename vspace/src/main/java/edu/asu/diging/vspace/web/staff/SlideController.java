@@ -22,7 +22,6 @@ import edu.asu.diging.vspace.core.model.IBranchingPoint;
 import edu.asu.diging.vspace.core.model.IContentBlock;
 import edu.asu.diging.vspace.core.model.ISlide;
 import edu.asu.diging.vspace.core.model.impl.BranchingPoint;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
 import edu.asu.diging.vspace.core.services.IModuleManager;
 import edu.asu.diging.vspace.core.services.ISlideManager;
 import edu.asu.diging.vspace.web.staff.forms.SequenceForm;
@@ -37,9 +36,6 @@ public class SlideController {
     @Autowired
     private IModuleManager moduleManager;
 
-    @Autowired
-    private IContentBlockManager contentBlockManager;
-
     @RequestMapping("/staff/module/{moduleId}/slide/{id}")
     public String listSlides(@PathVariable("id") String slideId, @PathVariable("moduleId") String moduleId, Model model) {
         ISlide slide = slideManager.getSlide(slideId);
@@ -47,7 +43,7 @@ public class SlideController {
         model.addAttribute("slide", slide);
         model.addAttribute("externalLinks", slide.getExternalLinks());
         model.addAttribute("slideSequences", slideManager.getSlideSequences(slideId, moduleId));
-        List<IContentBlock> slideContents = contentBlockManager.getAllContentBlocks(slideId);
+        List<IContentBlock> slideContents = slide.getContents();
         model.addAttribute("slideContents", slideContents);
         model.addAttribute("contentCount",
                 slideContents.size() > 0 ? slideContents.get(slideContents.size() - 1).getContentOrder() : 0);
@@ -62,7 +58,7 @@ public class SlideController {
             @PathVariable("moduleId") String moduleId, @PathVariable("id") String slideId,
             @ModelAttribute SequenceForm sequenceForm, Principal principal) {
 
-        List<IContentBlock> slideContents = contentBlockManager.getAllContentBlocks(slideId);
+        List<IContentBlock> slideContents = slideManager.getSlide(slideId).getContents();
         return new ResponseEntity<List<IContentBlock>>(slideContents, HttpStatus.OK);
     }
 

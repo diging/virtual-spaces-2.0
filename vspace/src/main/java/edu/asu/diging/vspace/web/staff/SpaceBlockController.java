@@ -10,18 +10,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import edu.asu.diging.vspace.core.model.ISpaceBlock;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.ISpaceBlockManager;
 
 @Controller
 public class SpaceBlockController {
     
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private ISpaceBlockManager spaceBlockManager;
     
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/space/{blockId}", method = RequestMethod.GET)
     public ResponseEntity<ISpaceBlock> getSpaceBlock(@PathVariable("id") String slideId,
             @PathVariable("blockId") String blockId) throws IOException {
-        ISpaceBlock spaceBlock = contentBlockManager.getSpaceBlock(blockId);
+        ISpaceBlock spaceBlock = spaceBlockManager.getContentBlock(blockId);
         if(spaceBlock == null) {
             return new ResponseEntity<ISpaceBlock>(HttpStatus.NOT_FOUND);
         }

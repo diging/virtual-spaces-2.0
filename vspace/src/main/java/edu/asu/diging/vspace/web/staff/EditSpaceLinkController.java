@@ -35,6 +35,7 @@ public class EditSpaceLinkController extends EditSpaceLinksController {
             @RequestParam("y") String y, @RequestParam("rotation") String rotation,
             @RequestParam("spaceLinkLabel") String title, @RequestParam("linkedSpace") String linkedSpaceId,
             @RequestParam("spaceLinkLabel") String spaceLinkLabel,
+            @RequestParam(value = "spaceLinkDesc", required = false) String spaceLinkDesc,
             @RequestParam("spaceLinkIdValueEdit") String spaceLinkIdValueEdit,
             @RequestParam("spaceLinkDisplayId") String spaceLinkDisplayId, @RequestParam("type") String displayType,
             @RequestParam(value = "spaceLinkImage", required = false) MultipartFile file,
@@ -55,8 +56,8 @@ public class EditSpaceLinkController extends EditSpaceLinksController {
         ISpaceLinkDisplay display;
         try {
             display = (ISpaceLinkDisplay) spaceLinkManager.updateLink(title, id, new Float(x), new Float(y),
-                    new Integer(rotation), linkedSpaceId, spaceLinkLabel, spaceLinkIdValueEdit, spaceLinkDisplayId,
-                    type, linkImage, filename, existingImageId);
+                    new Integer(rotation), linkedSpaceId, spaceLinkLabel, spaceLinkDesc, spaceLinkIdValueEdit,
+                    spaceLinkDisplayId, type, linkImage, filename, existingImageId);
         } catch (ImageDoesNotExistException e) {
             return imageNotFound();
         }

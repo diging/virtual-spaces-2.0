@@ -11,14 +11,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import edu.asu.diging.vspace.core.model.ISpace;
 import edu.asu.diging.vspace.core.model.ISpaceBlock;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.ISpaceBlockManager;
 import edu.asu.diging.vspace.core.services.ISpaceManager;
 
 @Controller
 public class AddSpaceBlockController {
     
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private ISpaceBlockManager spaceBlockManager;
     
     @Autowired
     private ISpaceManager spaceManager;
@@ -27,9 +27,7 @@ public class AddSpaceBlockController {
     public ResponseEntity<String> addSpaceBlock(@RequestParam("title") String title,@RequestParam("spaceId") String spaceId, @PathVariable("slideId") String slideId,
             @PathVariable("moduleId") String moduleId){
         ISpace space = spaceManager.getSpace(spaceId);
-        Integer contentOrder = contentBlockManager.findMaxContentOrder(slideId);
-        contentOrder = contentOrder == null ? 0 : contentOrder + 1;
-        ISpaceBlock spaceBlock = contentBlockManager.createSpaceBlock(slideId, title, contentOrder, space);
+        ISpaceBlock spaceBlock = spaceBlockManager.createSpaceBlock(slideId, title, space);
         return new ResponseEntity<>(spaceBlock.getId(), HttpStatus.OK);
     }
 
