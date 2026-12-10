@@ -25,6 +25,12 @@ public interface ITextBlock extends IContentBlock {
      * @return The localized text, or original text if no localization exists
      */
     String getLocalizedText(String languageCode, String defaultLanguageCode);
+
+    /**
+     * Get the code of the language this text block was written in.
+     * @return The language code, or null if the text block has no language
+     */
+    String getLanguageCode();
     
     /**
      * Get HTML-rendered localized text for the given language code

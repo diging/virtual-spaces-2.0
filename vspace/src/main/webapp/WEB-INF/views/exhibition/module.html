@@ -229,7 +229,7 @@ ul{
          <div style="position: relative;top: 6.5%;">
             <h3 style="text-align:center;">[[${currentSlideCon.getLocalizedName(selectedLanguage, defaultLanguageCode) != null && !currentSlideCon.getLocalizedName(selectedLanguage, defaultLanguageCode).isEmpty() ? currentSlideCon.getLocalizedName(selectedLanguage, defaultLanguageCode) : currentSlideCon.name}]]</h3>
             <div class="slide_container">
-            <div th:id="blocks" class="Group_8_Class" th:each="contents: ${currentSlideCon.contents}">
+            <div th:id="blocks" class="Group_8_Class" th:each="contents: ${currentSlideCon.getContentsInLanguage(selectedLanguage, defaultLanguageCode)}">
                 <img th:if="${contents.elementType ==  'ImageBlock'}" th:id="${contents.id}" class="imgDiv" th:src="@{'/api/image/'+${contents.image.id}}" th:onerror="|this.onerror=null; this.src='@{/resources/images/cannot_load_image_placeholder.png}'|" style="max-width:57%; max-height: 650px;">
                 <div th:if="${contents.elementType ==  'TextBlock'}" th:id="${contents.id}" class="textDiv">[(${contents.getLocalizedHtmlRenderedText(selectedLanguage, defaultLanguageCode) != null && !contents.getLocalizedHtmlRenderedText(selectedLanguage, defaultLanguageCode).isEmpty() ? contents.getLocalizedHtmlRenderedText(selectedLanguage, defaultLanguageCode) : contents.htmlRenderedText()})]</div>
                 <div th:if="${contents.elementType ==  'BiblioBlock'}" th:id="${contents.id}" class="biblioDiv" data-biblio-block="true">

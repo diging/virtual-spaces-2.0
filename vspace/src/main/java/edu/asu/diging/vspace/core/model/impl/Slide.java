@@ -160,6 +160,37 @@ public class Slide extends VSpaceElement implements ISlide {
         return contents;
     }
 
+    @Override
+    public List<IContentBlock> getContentsInLanguage(String languageCode, String defaultLanguageCode) {
+        List<IContentBlock> sortedContents = getContents();
+        String shownLanguage = null;
+        if (hasTextBlockInLanguage(sortedContents, languageCode)) {
+            shownLanguage = languageCode;
+        } else if (hasTextBlockInLanguage(sortedContents, defaultLanguageCode)) {
+            shownLanguage = defaultLanguageCode;
+        }
+        List<IContentBlock> shownContents = new ArrayList<>();
+        for (IContentBlock block : sortedContents) {
+            String blockLanguage = block instanceof ITextBlock ? ((ITextBlock) block).getLanguageCode() : null;
+            if (blockLanguage == null || shownLanguage == null || blockLanguage.equals(shownLanguage)) {
+                shownContents.add(block);
+            }
+        }
+        return shownContents;
+    }
+
+    private boolean hasTextBlockInLanguage(List<IContentBlock> blocks, String languageCode) {
+        if (languageCode == null) {
+            return false;
+        }
+        for (IContentBlock block : blocks) {
+            if (block instanceof ITextBlock && languageCode.equals(((ITextBlock) block).getLanguageCode())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /*
      * (non-Javadoc)
      * 

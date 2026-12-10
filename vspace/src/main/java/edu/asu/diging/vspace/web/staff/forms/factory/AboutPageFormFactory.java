@@ -10,6 +10,7 @@ import edu.asu.diging.vspace.core.model.IExhibitionLanguage;
 import edu.asu.diging.vspace.core.model.impl.ExhibitionAboutPage;
 import edu.asu.diging.vspace.core.services.IExhibitionManager;
 import edu.asu.diging.vspace.web.staff.forms.AboutPageForm;
+import edu.asu.diging.vspace.web.staff.forms.LocalizedTextForm;
 
 @Component
 public class AboutPageFormFactory  implements IAboutPageFormFactory{
@@ -52,6 +53,15 @@ public class AboutPageFormFactory  implements IAboutPageFormFactory{
                 }
             });
         }
+        // about pages created before texts could be given per language have no text in the default language yet
+        useIfEmpty(aboutPageForm.getDefaultTitle(), exhibitionAboutPage.getTitle());
+        useIfEmpty(aboutPageForm.getDefaultAboutPageText(), exhibitionAboutPage.getAboutPageText());
         return aboutPageForm;
+    }
+
+    private void useIfEmpty(LocalizedTextForm localizedTextForm, String text) {
+        if (localizedTextForm != null && (localizedTextForm.getText() == null || localizedTextForm.getText().isEmpty())) {
+            localizedTextForm.setText(text);
+        }
     }
 }

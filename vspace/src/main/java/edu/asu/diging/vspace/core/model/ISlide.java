@@ -11,6 +11,18 @@ public interface ISlide extends IVSpaceElement {
     void setContents(List<IContentBlock> contents);
 
     List<IContentBlock> getContents();
+
+    /**
+     * Get the contents of the slide to show in the given language: text blocks written in
+     * another language are left out. If the slide has no text block in the given language,
+     * the text blocks in the default language are shown, and if there are none in either
+     * language, all text blocks are shown. Text blocks without a language and all other
+     * blocks are always shown.
+     * @param languageCode The language code to show the contents in
+     * @param defaultLanguageCode The language code to fall back to
+     * @return The contents to show, in content order
+     */
+    List<IContentBlock> getContentsInLanguage(String languageCode, String defaultLanguageCode);
     
     IImageBlock getFirstImageBlock();
     

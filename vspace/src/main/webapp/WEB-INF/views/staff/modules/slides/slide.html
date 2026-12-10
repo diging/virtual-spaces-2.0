@@ -2161,6 +2161,7 @@
             
                         	// Example update for text block creation
                         	var textblock = $('<div style="word-break:break-word;" id="'+ data +'" class="textDivStaff tab row">' + 
+                        	                  '<small class="col-md-1 text-muted" title="Language of this text block">'+languageCode+'</small>' +
                         	                  '<label>Text Description: </label><p class="col-md-10">'+text+'</p>' +
                         	                  '<input type="hidden" data-text-id="'+data+'" value="'+data+'" />' + 
                         	                  '<a class="btn col-md-1" data-action="delete-text" href="javascript:;">' + 
@@ -3984,6 +3985,7 @@
 				     th:id="${contents.id}" 
 				     class="textDivStaff tab row" 
 				     th:if="${#strings.equals(contents.elementType,'TextBlock')}">
+				    <small class="col-md-1 text-muted" th:if="${contents.languageCode != null}" title="Language of this text block">[[${contents.languageCode}]]</small>
 				    <p class="col-md-10">[[${contents.text}]]</p>
 				    <input type="hidden" 
 				           data-text-id="${contents.id}" 

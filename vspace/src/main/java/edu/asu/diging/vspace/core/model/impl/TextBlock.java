@@ -96,6 +96,19 @@ public class TextBlock extends ContentBlock implements ITextBlock {
     }
     
     @Override
+    public String getLanguageCode() {
+        if (localizedTexts == null) {
+            return null;
+        }
+        for (ILocalizedText localizedText : localizedTexts) {
+            if (localizedText.getExhibitionLanguage() != null) {
+                return localizedText.getExhibitionLanguage().getCode();
+            }
+        }
+        return null;
+    }
+    
+    @Override
     public String getLocalizedHtmlRenderedText(String languageCode, String defaultLanguageCode) {
         String localizedText = getLocalizedText(languageCode, defaultLanguageCode);
         if (localizedText != null && !localizedText.isEmpty()) {

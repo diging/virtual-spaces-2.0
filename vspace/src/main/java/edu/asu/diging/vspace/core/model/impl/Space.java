@@ -26,6 +26,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import edu.asu.diging.vspace.core.model.IExternalLink;
 import edu.asu.diging.vspace.core.model.ILocalizedText;
+import edu.asu.diging.vspace.core.model.LocalizedTexts;
 import edu.asu.diging.vspace.core.model.IModuleLink;
 import edu.asu.diging.vspace.core.model.IPrefix;
 import edu.asu.diging.vspace.core.model.ISpace;
@@ -237,38 +238,12 @@ public class Space extends VSpaceElement implements ISpace {
 
     @Override
     public String getLocalizedName(String languageCode, String defaultLanguageCode) {
-        return getLocalizedText(spaceNames, languageCode, defaultLanguageCode, getName());
+        return LocalizedTexts.getText(spaceNames, languageCode, defaultLanguageCode, getName());
     }
 
     @Override
     public String getLocalizedDescription(String languageCode, String defaultLanguageCode) {
-        return getLocalizedText(spaceDescriptions, languageCode, defaultLanguageCode, getDescription());
-    }
-
-    private String getLocalizedText(List<ILocalizedText> localizedTexts, String languageCode,
-            String defaultLanguageCode, String fallback) {
-        String localizedText = findLocalizedText(localizedTexts, languageCode);
-        if (localizedText == null) {
-            localizedText = findLocalizedText(localizedTexts, defaultLanguageCode);
-        }
-        if (localizedText != null) {
-            return localizedText;
-        }
-        return fallback != null ? fallback : "";
-    }
-
-    private String findLocalizedText(List<ILocalizedText> localizedTexts, String languageCode) {
-        if (localizedTexts == null || languageCode == null || languageCode.trim().isEmpty()) {
-            return null;
-        }
-        for (ILocalizedText localizedText : localizedTexts) {
-            if (localizedText.getExhibitionLanguage() != null
-                    && languageCode.equals(localizedText.getExhibitionLanguage().getCode())
-                    && localizedText.getText() != null && !localizedText.getText().trim().isEmpty()) {
-                return localizedText.getText();
-            }
-        }
-        return null;
+        return LocalizedTexts.getText(spaceDescriptions, languageCode, defaultLanguageCode, getDescription());
     }
 
     public List<ILocalizedText> getSpaceDescriptions() {

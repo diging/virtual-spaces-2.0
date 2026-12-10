@@ -19,6 +19,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Parameter;
 
 import edu.asu.diging.vspace.core.model.ILocalizedText;
+import edu.asu.diging.vspace.core.model.LocalizedTexts;
 
 /**
  * Model for Exhibition About Page
@@ -100,6 +101,34 @@ public class ExhibitionAboutPage extends VSpaceElement {
     public String htmlRenderedText() {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(aboutPageText);
+        HtmlRenderer renderer = HtmlRenderer.builder().build();
+        return renderer.render(document);
+    }
+
+    /**
+     * Get the title of the about page in the given language.
+     * 
+     * @param languageCode        The language code to get the title in
+     * @param defaultLanguageCode The language code to fall back to
+     * @return The title in the given language, else in the default language,
+     *         else the about page's title
+     */
+    public String getLocalizedTitle(String languageCode, String defaultLanguageCode) {
+        return LocalizedTexts.getText(localizedTitles, languageCode, defaultLanguageCode, title);
+    }
+
+    /**
+     * Get the text of the about page in the given language, rendered as HTML.
+     * 
+     * @param languageCode        The language code to get the text in
+     * @param defaultLanguageCode The language code to fall back to
+     * @return The rendered text in the given language, else in the default
+     *         language, else the about page's text
+     */
+    public String getLocalizedHtmlRenderedText(String languageCode, String defaultLanguageCode) {
+        String text = LocalizedTexts.getText(localizedDescriptions, languageCode, defaultLanguageCode, aboutPageText);
+        Parser parser = Parser.builder().build();
+        Node document = parser.parse(text);
         HtmlRenderer renderer = HtmlRenderer.builder().build();
         return renderer.render(document);
     }

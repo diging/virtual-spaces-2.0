@@ -27,6 +27,8 @@ public class EditTextBlockController {
             @RequestParam("textBlockDesc") String textBlockDesc) throws IOException {
         ITextBlock textBlock = textBlockManager.getContentBlock(blockId);
         textBlock.setText(textBlockDesc);
+        // the exhibition shows the text block in its language, so that text needs to change as well
+        textBlock.getLocalizedTexts().forEach(localizedText -> localizedText.setText(textBlockDesc));
         textBlockManager.updateTextBlock((TextBlock) textBlock);
 
         return new ResponseEntity<String>(HttpStatus.OK);

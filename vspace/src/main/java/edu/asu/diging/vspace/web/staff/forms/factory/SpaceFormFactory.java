@@ -8,6 +8,7 @@ import edu.asu.diging.vspace.core.factory.ISpaceFormFactory;
 import edu.asu.diging.vspace.core.model.IExhibition;
 import edu.asu.diging.vspace.core.model.ISpace;
 import edu.asu.diging.vspace.core.services.IExhibitionManager;
+import edu.asu.diging.vspace.web.staff.forms.LocalizedTextForm;
 import edu.asu.diging.vspace.web.staff.forms.SpaceForm;
 
 @Service
@@ -47,6 +48,15 @@ public class SpaceFormFactory implements ISpaceFormFactory {
             spaceForm.setDefaultDescription(new edu.asu.diging.vspace.web.staff.forms.LocalizedTextForm("", null, null, "Default"));
         }
         
+        // spaces created before texts could be given per language have no text in the default language yet
+        useIfEmpty(spaceForm.getDefaultName(), space.getName());
+        useIfEmpty(spaceForm.getDefaultDescription(), space.getDescription());
         return spaceForm;      
+    }
+
+    private void useIfEmpty(LocalizedTextForm localizedTextForm, String text) {
+        if (localizedTextForm != null && (localizedTextForm.getText() == null || localizedTextForm.getText().isEmpty())) {
+            localizedTextForm.setText(text);
+        }
     }
 }
