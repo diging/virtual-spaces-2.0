@@ -16,7 +16,7 @@ import edu.asu.diging.vspace.core.exception.BlockDoesNotExistException;
 import edu.asu.diging.vspace.core.exception.ReferenceListDeletionForBiblioException;
 import edu.asu.diging.vspace.core.model.IModule;
 import edu.asu.diging.vspace.core.model.ISlide;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IBiblioBlockManager;
 import edu.asu.diging.vspace.core.services.IModuleManager;
 import edu.asu.diging.vspace.core.services.ISlideManager;
 
@@ -26,7 +26,7 @@ public class DeleteBiblioBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IBiblioBlockManager biblioBlockManager;
     
     @Autowired
     private IModuleManager moduleManager;
@@ -52,7 +52,7 @@ public class DeleteBiblioBlockController {
         }
         
         try {
-            contentBlockManager.deleteBiblioBlockById(blockId);
+            biblioBlockManager.deleteBiblioBlockById(blockId, slideId);
         } catch (BlockDoesNotExistException e) {
             logger.warn("Biblio Id does not exist, 404 not found.", e);
             return new ResponseEntity<String>(HttpStatus.NOT_FOUND);

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import edu.asu.diging.vspace.core.exception.BlockDoesNotExistException;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.IChoiceBlockManager;
 
 @Controller
 public class DeleteChoiceBlockController {
@@ -21,13 +21,13 @@ public class DeleteChoiceBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private IChoiceBlockManager choiceBlockManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/choiceBlock/{blockId}", method = RequestMethod.DELETE)
     public ResponseEntity<String> deleteChoiceBlock(@PathVariable("id") String slideId,@PathVariable("blockId") String blockId) throws IOException {
 
         try {
-            contentBlockManager.deleteChoiceBlockById(blockId,slideId);
+            choiceBlockManager.deleteContentBlock(blockId,slideId);
         } catch (BlockDoesNotExistException e) {
             logger.warn("Choice Block Id does not exist, bad request.", e);
             return new ResponseEntity<String>(HttpStatus.BAD_REQUEST);
