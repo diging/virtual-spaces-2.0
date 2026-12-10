@@ -16,14 +16,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import edu.asu.diging.vspace.core.model.ISpace;
 import edu.asu.diging.vspace.core.model.ISpaceBlock;
 import edu.asu.diging.vspace.core.model.impl.SpaceBlock;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.ISpaceBlockManager;
 import edu.asu.diging.vspace.core.services.ISpaceManager;
 
 @Controller
 public class EditSpaceBlockController {
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private ISpaceBlockManager spaceBlockManager;
 
     @Autowired
     private ISpaceManager spaceManager;
@@ -33,11 +33,11 @@ public class EditSpaceBlockController {
             @RequestParam("spaceBlockId") String blockId, @PathVariable("moduleId") String moduleId,
             @RequestParam("spaceBlockTitle") String spaceBlockTitle, @RequestParam("spaceId") String spaceId)
             throws IOException {
-        ISpaceBlock spaceBlock = contentBlockManager.getSpaceBlock(blockId);
+        ISpaceBlock spaceBlock = spaceBlockManager.getContentBlock(blockId);
         ISpace space = spaceManager.getSpace(spaceId);
         spaceBlock.setTitle(spaceBlockTitle);
         spaceBlock.setSpace(space);
-        contentBlockManager.saveSpaceBlock(spaceBlock);
+        spaceBlockManager.saveSpaceBlock(spaceBlock);
         return new ResponseEntity<String>(HttpStatus.OK);
     }
 }
