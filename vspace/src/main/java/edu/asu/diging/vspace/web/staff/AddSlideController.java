@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import edu.asu.diging.vspace.core.factory.ISlideFormFactory;
 import edu.asu.diging.vspace.core.model.IBranchingPoint;
+import edu.asu.diging.vspace.core.model.IChoiceBlock;
 import edu.asu.diging.vspace.core.model.IModule;
 import edu.asu.diging.vspace.core.model.ISlide;
 import edu.asu.diging.vspace.core.model.display.SlideType;
 import edu.asu.diging.vspace.core.model.impl.Slide;
 import edu.asu.diging.vspace.core.services.IExhibitionManager;
+import edu.asu.diging.vspace.core.services.IChoiceBlockManager;
 import edu.asu.diging.vspace.core.services.IModuleManager;
 import edu.asu.diging.vspace.core.services.ISlideManager;
 import edu.asu.diging.vspace.core.services.impl.ExhibitionManager;
@@ -38,6 +40,8 @@ public class AddSlideController {
     @Autowired
     private ISlideFormFactory slideFormFactory;
 
+    @Autowired
+    private IChoiceBlockManager choiceBlockManager;
 
     @RequestMapping(value = "/staff/module/{id}/slide/add", method = RequestMethod.GET)
     public String showAddSlide(@PathVariable("id") String moduleId, Model model) {
@@ -57,6 +61,7 @@ public class AddSlideController {
         String slideId;
         if(type.equals(SlideType.BRANCHING_POINT)) {
             IBranchingPoint branchingPoint = slideManager.createBranchingPoint(module, slideForm, type);
+            IChoiceBlock choiceBlock = choiceBlockManager.createChoiceBlock(branchingPoint.getId(), null, true);
             slideId = branchingPoint.getId();
         } 
         else {          

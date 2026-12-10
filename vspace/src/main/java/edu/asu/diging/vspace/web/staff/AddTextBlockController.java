@@ -12,14 +12,14 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import edu.asu.diging.vspace.core.model.ITextBlock;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
 import edu.asu.diging.vspace.core.services.ILanguageService;
+import edu.asu.diging.vspace.core.services.ITextBlockManager;
 
 @Controller
 public class AddTextBlockController {
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private ITextBlockManager textBlockManager;
     
     @Autowired
     private ILanguageService languageService;
@@ -30,14 +30,11 @@ public class AddTextBlockController {
             @RequestParam("content") String content,
             @RequestParam(value = "languageCode", required = false) String languageCode) throws IOException {
 
-        Integer contentOrder = contentBlockManager.findMaxContentOrder(slideId);
-        contentOrder = contentOrder == null ? 0 : contentOrder + 1;
-        
         if (languageCode == null || languageCode.isEmpty()) {
             languageCode = languageService.getDefaultLanguageCode();
         }
         
-        ITextBlock textBlock = contentBlockManager.createTextBlockWithLanguage(slideId, content, contentOrder, languageCode);
+        ITextBlock textBlock = textBlockManager.createTextBlockWithLanguage(slideId, content, languageCode);
 
         return new ResponseEntity<>(textBlock.getId(), HttpStatus.OK);
     }

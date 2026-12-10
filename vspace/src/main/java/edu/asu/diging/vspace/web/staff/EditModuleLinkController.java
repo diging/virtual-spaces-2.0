@@ -34,6 +34,7 @@ public class EditModuleLinkController extends EditSpaceLinksController {
             @RequestParam("y") String y, @RequestParam("rotation") String rotation,
             @RequestParam("moduleLinkLabel") String title, @RequestParam("linkedModule") String linkedModuleId,
             @RequestParam("moduleLinkLabel") String moduleLinkLabel,
+            @RequestParam(value = "moduleLinkDesc", required = false) String moduleLinkDesc,
             @RequestParam("moduleLinkIdValueEdit") String moduleLinkIdValueEdit,
             @RequestParam("moduleLinkDisplayId") String moduleLinkDisplayId, @RequestParam("type") String displayType,
             @RequestParam(value = "moduleLinkImage", required = false) MultipartFile file,
@@ -54,7 +55,7 @@ public class EditModuleLinkController extends EditSpaceLinksController {
         IModuleLinkDisplay display;
         try {
             display = (IModuleLinkDisplay) moduleLinkManager.updateLink(title, id, new Float(x), new Float(y),
-                    new Integer(rotation), linkedModuleId, moduleLinkLabel, moduleLinkIdValueEdit,
+                    new Integer(rotation), linkedModuleId, moduleLinkLabel, moduleLinkDesc, moduleLinkIdValueEdit,
                     moduleLinkDisplayId, type, linkImage, filename, existingImageId);
         } catch (ImageDoesNotExistException e) {
             return imageNotFound();

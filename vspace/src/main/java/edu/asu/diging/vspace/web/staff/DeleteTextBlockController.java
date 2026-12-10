@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import edu.asu.diging.vspace.core.exception.BlockDoesNotExistException;
-import edu.asu.diging.vspace.core.services.IContentBlockManager;
+import edu.asu.diging.vspace.core.services.ITextBlockManager;
 
 @Controller
 public class DeleteTextBlockController {
@@ -22,13 +22,13 @@ public class DeleteTextBlockController {
     private final Logger logger = LoggerFactory.getLogger(getClass());
 
     @Autowired
-    private IContentBlockManager contentBlockManager;
+    private ITextBlockManager textBlockManager;
 
     @RequestMapping(value = "/staff/module/{moduleId}/slide/{id}/text/{blockId}", method = RequestMethod.DELETE)
     public ResponseEntity<String> deleteTextBlock(@PathVariable("id") String slideId,@PathVariable("blockId") String blockId) throws IOException {
 
         try {
-            contentBlockManager.deleteTextBlockById(blockId,slideId);
+            textBlockManager.deleteContentBlock(blockId,slideId);
 
         } catch (BlockDoesNotExistException e) {
             logger.warn("Text Id does not exist, bad request.", e);

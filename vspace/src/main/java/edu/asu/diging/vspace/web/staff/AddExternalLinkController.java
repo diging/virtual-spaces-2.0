@@ -37,6 +37,7 @@ public class AddExternalLinkController {
     @RequestMapping(value = "/staff/space/{id}/externallink", method = RequestMethod.POST)
     public ResponseEntity<String> createExternalLink(@PathVariable("id") String id, @RequestParam("x") String x,
             @RequestParam("y") String y, @RequestParam("externalLinkLabel") String title,
+            @RequestParam(value = "externalLinkDesc", required = false) String externalLinkDesc,
             @RequestParam("url") String externalLink, @RequestParam("tabOpen") String howToOpen,
             @RequestParam("type") String displayType,
             @RequestParam(value = "externalLinkImage", required = false) MultipartFile file,
@@ -68,7 +69,7 @@ public class AddExternalLinkController {
         IExternalLinkDisplay display;
         try {
             display = externalLinkManager.createLink(title, id, new Float(x), new Float(y), 0, externalLink, title,
-                    type, linkImage, filename, externalLinkOpenMode, existingImageId);
+                    externalLinkDesc, type, linkImage, filename, externalLinkOpenMode, existingImageId);
         } catch (ImageDoesNotExistException e) {
             ObjectMapper mapper = new ObjectMapper();
             ObjectNode node = mapper.createObjectNode();
