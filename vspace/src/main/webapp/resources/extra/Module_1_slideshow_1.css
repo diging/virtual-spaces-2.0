@@ -228,48 +228,29 @@ a, a:hover, a:focus {
     }
 }
 
-/* External Links Button */
-.external_links_btn_class:hover .tooltiptext {
-    visibility: visible;
+/* External Resources: listed on the left, below the navigation buttons */
+.external-resources {
+    position: fixed;
+    z-index: 110;
+    left: 4%;
+    top: 60%;
+    width: 14%;
+    max-height: 35vh;
+    overflow-y: auto;
 }
 
-/* External Links Modal: smaller than the full screen module map modal */
-#externalLinksModal .modal-dialog {
-    margin: 10vh auto;
-}
-
-#externalLinksModal .modal-content {
-    width: auto;
-    height: auto;
-}
-
-/* External Links Modal Content */
-.external-resources-content {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.external-resources h5 {
+    font-size: 16px;
+    margin-bottom: 10px;
 }
 
 .external-resource-item {
-    margin: 0;
-    padding: 0;
+    margin-bottom: 8px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
-.external-resource-link {
-    display: flex;
-    align-items: center;
-    padding: 10px 12px;
-    color: var(--primary);
-    text-decoration: none;
-    border-radius: 5px;
-    font-size: 15px;
-    line-height: 1.4;
-    word-wrap: break-word;
-    transition: all 0.2s ease;
-}
-
-.external-resource-link:hover {
-    background-color: #F2F2F2;
-    color: var(--primary);
+.external-resource-item a {
     text-decoration: underline;
+    color: var(--primary);
 }
