@@ -305,6 +305,24 @@ input:checked + .slider:before {
                     <input class="btn primary-btn" type="submit" value="Submit" />
                 </p>
             </form>
+            <div id="spaceOrderSection" style="padding-top: 20px;">
+                <label for="spaceOrderMode">Order of Spaces in the Exhibition Navigation:</label>
+                <form th:action="@{/staff/space/order/mode}" method="POST" class="form-inline">
+                    <select class="form-control" id="spaceOrderMode" name="spaceOrderMode" style="margin-right: 10px;">
+                        <option value="ALPHABETICAL" th:selected="${currentSpaceOrderMode == null or #strings.equals(currentSpaceOrderMode, 'ALPHABETICAL')}">Alphabetical</option>
+                        <option value="CREATION_DATE" th:selected="${#strings.equals(currentSpaceOrderMode, 'CREATION_DATE')}">Creation Date</option>
+                        <option value="CUSTOM" th:selected="${#strings.equals(currentSpaceOrderMode, 'CUSTOM')}">Custom</option>
+                    </select>
+                    <button type="submit" id="changeOrder" class="btn primary-btn btn-sm">Change Order</button>
+                </form>
+                <small class="form-text text-muted" th:if="${#strings.equals(currentSpaceOrderMode, 'CUSTOM')}">
+                    <th:block th:if="${currentSpacesCustomOrder != null}">Using custom order <strong>[[${currentSpacesCustomOrder.customOrderName}]]</strong>.</th:block>
+                    <th:block th:if="${currentSpacesCustomOrder == null}">No custom order selected yet, so spaces are listed alphabetically.</th:block>
+                </small>
+                <div sec:authorize="hasRole('ADMIN')" style="padding-top: 5px;">
+                    <a id="manageCustomOrders" th:href="@{/staff/space/order}" style="text-decoration: underline;">Manage Custom Orders</a>
+                </div>
+            </div>
             <div style="padding-top: 20px;">
                 <label>Default Space Link Image: </label>
                 <div id="spaceLinkImageBlock" th:if="${defaultSpaceLinkImage != null}" class="alert alert-secondary" style="background: white;">

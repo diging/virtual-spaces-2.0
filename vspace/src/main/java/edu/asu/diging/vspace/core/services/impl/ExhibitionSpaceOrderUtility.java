@@ -2,7 +2,9 @@ package edu.asu.diging.vspace.core.services.impl;
 
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +13,6 @@ import org.springframework.stereotype.Component;
 import edu.asu.diging.vspace.core.model.ExhibitionSpaceOrderMode;
 import edu.asu.diging.vspace.core.model.IExhibition;
 import edu.asu.diging.vspace.core.model.ISpace;
-import edu.asu.diging.vspace.core.model.impl.SpaceStatus;
 import edu.asu.diging.vspace.core.model.impl.SpacesCustomOrder;
 import edu.asu.diging.vspace.core.services.IExhibitionManager;
 import edu.asu.diging.vspace.core.services.IExhibitionSpaceOrderUtility;
@@ -64,28 +65,39 @@ public class ExhibitionSpaceOrderUtility implements IExhibitionSpaceOrderUtility
     }
     
     /**
-     * Sorts the spaces based on user-defined custom order.
-     * If no custom order is defined (spacesCustomOrder is null), the method
-     * falls back to alphabetical sorting and the passed-in list will be modified.
-     * Otherwise, a new filtered list is returned containing only published spaces
-     * from the custom order, and the original passed-in list remains unchanged.
+     * Sorts the given spaces based on the custom order selected for the exhibition.
+     * The custom order only determines the position of spaces; which spaces are
+     * shown is always determined by the passed-in list, so the same spaces are
+     * displayed regardless of the selected ordering mode. Spaces that are not part
+     * of the custom order are appended at the end in alphabetical order. If no custom
+     * order is selected, the spaces are sorted alphabetically.
      * 
-     * @param publishedSpaces the list of spaces to be sorted (may or may not be modified)
-     * @return either the same list sorted alphabetically (if no custom order exists)
-     *         or a new filtered list based on custom order containing only published spaces
+     * @param spaces the list of spaces to be sorted
+     * @return a new list containing the given spaces sorted by the custom order
      */
-    private List<ISpace>  sortSpacesByCustomOrder(List<ISpace> publishedSpaces){
-        IExhibition exhibition  = exhibitionManager.getStartExhibition();
-        SpacesCustomOrder spacesCustomOrder = exhibition.getSpacesCustomOrder();
-        if(spacesCustomOrder == null) {
-            return sortSpacesAlphabetically(publishedSpaces);
+    private List<ISpace> sortSpacesByCustomOrder(List<ISpace> spaces){
+        IExhibition exhibition = exhibitionManager.getStartExhibition();
+        SpacesCustomOrder spacesCustomOrder = exhibition != null ? exhibition.getSpacesCustomOrder() : null;
+        if(spacesCustomOrder == null || spacesCustomOrder.getCustomOrderedSpaces() == null) {
+            return sortSpacesAlphabetically(spaces);
         }
-        List<ISpace> allSpaces = spacesCustomOrder.getCustomOrderedSpaces();
-        
-        //only show published spaces        
-        return allSpaces.stream()
-                .filter(space -> space.getSpaceStatus() == SpaceStatus.PUBLISHED)
+        Map<String, Integer> positions = new HashMap<>();
+        List<ISpace> customOrderedSpaces = spacesCustomOrder.getCustomOrderedSpaces();
+        for (int i = 0; i < customOrderedSpaces.size(); i++) {
+            ISpace space = customOrderedSpaces.get(i);
+            if (space != null && space.getId() != null) {
+                positions.putIfAbsent(space.getId(), i);
+            }
+        }
+        List<ISpace> sortedSpaces = spaces.stream()
+                .filter(space -> positions.containsKey(space.getId()))
+                .sorted(Comparator.comparing(space -> positions.get(space.getId())))
                 .collect(Collectors.toList());
+        List<ISpace> remainingSpaces = spaces.stream()
+                .filter(space -> !positions.containsKey(space.getId()))
+                .collect(Collectors.toList());
+        sortedSpaces.addAll(sortSpacesAlphabetically(remainingSpaces));
+        return sortedSpaces;
     }
     
     /**
@@ -96,7 +108,7 @@ public class ExhibitionSpaceOrderUtility implements IExhibitionSpaceOrderUtility
      *             If null, defaults to ALPHABETICAL ordering
      * @return the sorted list of spaces according to the specified mode.
      *         Note: For ALPHABETICAL and CREATION_DATE modes, the original list is modified in place.
-     *         For CUSTOM mode, behavior depends on whether custom order exists - see sortSpacesByCustomOrder()
+     *         For CUSTOM mode, a new list is returned - see sortSpacesByCustomOrder()
      */
     @Override
     public List<ISpace> sortSpaces(List<ISpace> publishedSpaces, ExhibitionSpaceOrderMode mode){

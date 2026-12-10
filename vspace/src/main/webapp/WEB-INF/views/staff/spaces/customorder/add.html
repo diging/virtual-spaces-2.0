@@ -47,11 +47,14 @@
 	                <textarea placeholder="Description" rows="5" class="form-control col-md-6 orderDescription" id="description" name="description"></textarea>
 	            </div>
 	            <div class="dragDropText">Drag and drop to arrange spaces</div>
+	            <div class="unpublishedNote">Spaces marked <span class="badge badge-warning">Unpublished</span> are not shown in the exhibition until they are published.</div>
 	            <input type="hidden" id="spaceOrder" name="spaceOrder" value=""/>
 		        <div class="form-group row sortableSpaces" id="sortableSpaces">
 					<div th:each="selectedSpace: ${spaces}"  class="main-content">
-				    	<div th:draggable="true"  th:id="${selectedSpace.id}" th:attr="data-position=1" class="valueDiv tab row paraContent" >
-				             <p class="para">[[${selectedSpace.name}]]</p>
+				    	<div th:draggable="true"  th:id="${selectedSpace.id}" th:attr="data-position=1" class="valueDiv tab row paraContent" th:classappend="${#strings.equals(selectedSpace.spaceStatus,'UNPUBLISHED')} ? 'unpublishedSpace'">
+				             <p class="para">[[${selectedSpace.name}]]
+				             	<span th:if="${#strings.equals(selectedSpace.spaceStatus,'UNPUBLISHED')}" class="badge badge-warning unpublishedBadge">Unpublished</span>
+				             </p>
 					    </div>
 			    	</div>
 				</div>

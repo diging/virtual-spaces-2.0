@@ -98,6 +98,8 @@ public class ExhibitionConfigurationController {
                 
         model.addAttribute("languageList", sortedLanguageList);
         model.addAttribute("exhibition", exhibition);
+        model.addAttribute("currentSpaceOrderMode", exhibition.getSpaceOrderMode());
+        model.addAttribute("currentSpacesCustomOrder", exhibition.getSpacesCustomOrder());
         model.addAttribute("defaultSpaceLinkImage", exhibition.getSpaceLinkDefaultImage());
         model.addAttribute("defaultModuleLinkImage", exhibition.getModuleLinkDefaultImage());
         model.addAttribute("defaultExternalLinkImage", exhibition.getExternalLinkDefaultImage());
