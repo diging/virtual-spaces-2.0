@@ -235,6 +235,42 @@ public class Space extends VSpaceElement implements ISpace {
         this.spaceNames = spaceNames;
     }
 
+    @Override
+    public String getLocalizedName(String languageCode, String defaultLanguageCode) {
+        return getLocalizedText(spaceNames, languageCode, defaultLanguageCode, getName());
+    }
+
+    @Override
+    public String getLocalizedDescription(String languageCode, String defaultLanguageCode) {
+        return getLocalizedText(spaceDescriptions, languageCode, defaultLanguageCode, getDescription());
+    }
+
+    private String getLocalizedText(List<ILocalizedText> localizedTexts, String languageCode,
+            String defaultLanguageCode, String fallback) {
+        String localizedText = findLocalizedText(localizedTexts, languageCode);
+        if (localizedText == null) {
+            localizedText = findLocalizedText(localizedTexts, defaultLanguageCode);
+        }
+        if (localizedText != null) {
+            return localizedText;
+        }
+        return fallback != null ? fallback : "";
+    }
+
+    private String findLocalizedText(List<ILocalizedText> localizedTexts, String languageCode) {
+        if (localizedTexts == null || languageCode == null || languageCode.trim().isEmpty()) {
+            return null;
+        }
+        for (ILocalizedText localizedText : localizedTexts) {
+            if (localizedText.getExhibitionLanguage() != null
+                    && languageCode.equals(localizedText.getExhibitionLanguage().getCode())
+                    && localizedText.getText() != null && !localizedText.getText().trim().isEmpty()) {
+                return localizedText.getText();
+            }
+        }
+        return null;
+    }
+
     public List<ILocalizedText> getSpaceDescriptions() {
         return spaceDescriptions;
     }

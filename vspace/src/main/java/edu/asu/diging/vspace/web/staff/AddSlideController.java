@@ -63,6 +63,7 @@ public class AddSlideController {
             IBranchingPoint branchingPoint = slideManager.createBranchingPoint(module, slideForm, type);
             IChoiceBlock choiceBlock = choiceBlockManager.createChoiceBlock(branchingPoint.getId(), null, true);
             slideId = branchingPoint.getId();
+            slideManager.updateNameAndDescription(branchingPoint, slideForm);
         } 
         else {          
             ISlide slide = slideManager.createSlide(module, slideForm, type);

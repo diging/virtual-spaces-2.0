@@ -93,18 +93,9 @@ public class ExhibitionSpaceController {
             }
         }
 
-        String localizedSpaceName = languageService.getLocalizedText(space.getSpaceNames(), languageCode, languageService.getDefaultLanguageCode());
-        String localizedSpaceDescription = languageService.getLocalizedText(space.getSpaceDescriptions(), languageCode, languageService.getDefaultLanguageCode());
-        
-        if (!localizedSpaceName.isEmpty()) {
-            space.setName(localizedSpaceName);
-        }
-        if (!localizedSpaceDescription.isEmpty()) {
-            space.setDescription(localizedSpaceDescription);
-        }
-        
         model.addAttribute("space", space);
         model.addAttribute("selectedLanguage", languageCode);
+        model.addAttribute("defaultLanguageCode", languageService.getDefaultLanguageCode());
         model.addAttribute("availableLanguages", languageService.getAvailableLanguages());
         model.addAttribute("moduleList", moduleLinkManager.getLinkDisplays(id));
         model.addAttribute("spaceTextBlocks", spaceTextBlockManager.getSpaceTextBlockDisplays(id));

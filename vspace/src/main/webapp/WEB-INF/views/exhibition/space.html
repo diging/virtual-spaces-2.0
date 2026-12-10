@@ -648,7 +648,7 @@
                         onclick="closeNav()">&times;</a>
                     <ul th:each="space: ${publishedSpaces}">
                         <li><a class="dropdown-item"
-                            th:href="@{'/exhibit/space/'+${space?.id}(lang=${selectedLanguage})}">[[${space.name}]]</a> 
+                            th:href="@{'/exhibit/space/'+${space?.id}(lang=${selectedLanguage})}">[[${space.getLocalizedName(selectedLanguage, defaultLanguageCode)}]]</a> 
                              
                             
                         </li>
@@ -658,7 +658,7 @@
                 <div  th:if="${isExhPreview} == true" id="mySidenav" class="sidenav">
                   <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
                     <ul th:each="space: ${publishedSpaces}">
-                        <li><a class="dropdown-item" id="previewNavBarItem" th:href="@{'/preview/'+${previewId}+'/space/'+${space?.id}(lang=${selectedLanguage})}">[[${space.name}]]
+                        <li><a class="dropdown-item" id="previewNavBarItem" th:href="@{'/preview/'+${previewId}+'/space/'+${space?.id}(lang=${selectedLanguage})}">[[${space.getLocalizedName(selectedLanguage, defaultLanguageCode)}]]
                             </a>
                         </li>
                     </ul>
@@ -735,8 +735,8 @@
                             </div>
                             
                             <h3 class="spaceName">
-                                [[${space.name}]] <span
-                                    th:if="${!#strings.isEmpty(space.description)}"
+                                [[${space.getLocalizedName(selectedLanguage, defaultLanguageCode)}]] <span
+                                    th:if="${!#strings.isEmpty(space.getLocalizedDescription(selectedLanguage, defaultLanguageCode))}"
                                     class="icon-info-circle"
                                     style="font-size: 20px; color: rgba(150, 45, 62, 1);"
                                     th:onclick="openSpaceDescription()"></span>
@@ -756,7 +756,7 @@
                     </div>
                     <div id="rightContent" th:if="${space.description!=NULL}">
                         <span class="icon-circle-close closebtn" th:onclick="closeSpaceDescription()"></span>
-                        <div class="spaceDescription">[[${space.description}]]</div>
+                        <div class="spaceDescription">[[${space.getLocalizedDescription(selectedLanguage, defaultLanguageCode)}]]</div>
                     </div>
                 </div>
             </div>
