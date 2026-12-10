@@ -186,17 +186,17 @@ var VSpaceCitation = (function() {
      * @returns {string} Formatted HTML for all references
      */
     function formatBibliography(references, style) {
-        var html = '';
+        var html = '<ul class="formatted-reference-list">';
         for (var reference of references) {
             // APA output leaves out free-text notes, so show them below the citation
             var note = reference.note ?
                     '<p class="reference-note">' + escapeHtml(reference.note) + '</p>' : '';
-            html += '<div class="formatted-reference">' +
+            html += '<li class="formatted-reference">' +
                     formatReference(reference, style) +
                     note +
-                    '</div>';
+                    '</li>';
         }
-        return html;
+        return html + '</ul>';
     }
 
     return {
