@@ -41,6 +41,16 @@ public class TextBlockManager extends GenericContentBlockManager<ITextBlock, Tex
     }
 
     @Override
+    public ITextBlock createTextBlockWithLanguage(String slideId, String text, String languageCode) {
+        ISlide slide = slideManager.getSlide(slideId);
+        Integer contentOrder = getNextContentOrder(slideId);
+        
+        ITextBlock textBlock = textBlockFactory.createTextBlockWithLanguage(slide, text, languageCode);
+        textBlock.setContentOrder(contentOrder);
+        return textBlockRepo.save((TextBlock) textBlock);
+    }
+
+    @Override
     public void updateContentBlock(ITextBlock textBlock) {
         updateTextBlock((TextBlock) textBlock);
     }

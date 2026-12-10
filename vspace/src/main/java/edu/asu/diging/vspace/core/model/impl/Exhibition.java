@@ -19,7 +19,8 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.NotFound;
 import org.hibernate.annotations.NotFoundAction;
 import org.hibernate.annotations.Parameter;
-
+import org.springframework.data.jpa.repository.Query;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import edu.asu.diging.vspace.core.model.ExhibitionModes;
 import edu.asu.diging.vspace.core.model.ExhibitionSpaceOrderMode;
 import edu.asu.diging.vspace.core.model.IExhibition;
@@ -40,7 +41,8 @@ public class Exhibition extends VSpaceElement implements IExhibition {
     @GeneratedValue(generator = "exhibit_id_generator")
     @GenericGenerator(name = "exhibit_id_generator", parameters = @Parameter(name = "prefix", value = "EXH"), strategy = "edu.asu.diging.vspace.core.data.IdGenerator")
     private String id;
-
+    
+    @JsonBackReference()
     @OneToOne(targetEntity = Space.class)
     private ISpace startSpace;
 

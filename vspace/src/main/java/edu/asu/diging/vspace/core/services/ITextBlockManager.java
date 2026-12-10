@@ -7,5 +7,7 @@ public interface ITextBlockManager extends IGenericContentBlockManager<ITextBloc
 
     ITextBlock createTextBlock(String slideId, String text);
 
+    ITextBlock createTextBlockWithLanguage(String slideId, String text, String languageCode);
+
     void updateTextBlock(TextBlock textBlock);
 }
