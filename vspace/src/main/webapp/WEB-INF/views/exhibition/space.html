@@ -281,7 +281,11 @@
 			if ($("#toggleBtn").prop("disabled") && isClicked) {
 				return;
 			}
-			var maxImgWidthOrig = $("#bgImage").data("originalMaxWidth");
+			// remember the page's own layout of the space and image, so collapsing can restore it exactly
+			if ($("#spaceDiv").data("originalStyle") === undefined) {
+				$("#spaceDiv").data("originalStyle", $("#spaceDiv").attr("style") || "");
+				$("#bgImage").data("originalStyle", $("#bgImage").attr("style") || "");
+			}
 			var isResizeImgBtnClicked = getCookie('isResizeImgBtnClicked');
 
 			if(isClicked) {
@@ -309,18 +313,10 @@
         		}
 			else {
 				$("#toggleImgClass").attr('class', "icon-expand secondary");
-				// Collapse: restore original layout
+				// Collapse: restore original layout (the image stays centered as when the page is loaded)
 				$("body").css("overflow-x", "");
-				$(".spaceClass").css("width", "80%");
-				$(".spaceClass").css("margin-left", "10px");
-				$(".spaceClass").css("margin-right", "");
-				$(".spaceClass").css("left", "");
-				$(".spaceClass").css("right", "");
-				$(".spaceClass").css("display", "flex");
-				$(".spaceClass").css("justify-content", "flex-start");
-				$("#bgImage").css("width", "100%");
-				$("#bgImage").css("max-width", maxImgWidthOrig + "px");
-				$(".spaceClass").css("height", "800px");
+				$("#spaceDiv").attr("style", $("#spaceDiv").data("originalStyle"));
+				$("#bgImage").attr("style", $("#bgImage").data("originalStyle"));
 				$("#Module_1").css("margin-bottom", "60px");
 			}
 			$("#space a").remove();
